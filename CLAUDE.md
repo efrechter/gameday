@@ -53,7 +53,7 @@ The iPad picks up a new version on next open, or at the latest at the app's own 
 - **Score alerts:** full-screen celebration in team colors when one of their teams scores; synthesized goal horn / crowd sound (Web Audio, needs one tap per page load on iPad — the yellow "Tap to turn on sound" button).
 - **Game details sheet:** tap any game. Line score, team stats, scoring summary, standouts; for upcoming games win chances, last 5, missing players, team leaders, tickets.
 - **Winner's note:** after a crosstown game the winner can leave a sticky note on the loser's side until the next crosstown game starts (`gd-note`).
-- **Calendar** (month grid, team filters), **Standings** (NHL / MLB toggle).
+- **Calendar** (month grid, team filters), **Standings** (NHL / MLB toggle, plus Division / Wild card toggle saved in `gd-sview`). NHL shows WIN% computed as W/GP (ESPN gives none). Wild card view is computed from the conference's divisions (`findConf`, `S.conf`, snapshot `conf`): NHL top 3 per division + 2 WC, tiebreak points → fewer GP → regWins → ROW; MLB 3 division winners + 3 WC by win %, WC GB measured from WC3. Checked against ESPN's `playoffSeed`.
 - **Games tab:** "Call it" = daily pick'em on every NHL/MLB game today, who gets more right wins the day, all-time days won (`gd-daily`); "Shootout" = two-player Rangers vs Islanders penalty shootout (`gd-shoot`).
 - **Read-aloud recap:** header button ("Morning recap"/"Today's recap") reads last night's results, crosstown point + series score, live games, today's games with TV, next games, Opening Day countdown, yesterday's Call it winner and a fresh winner's note (`recapLines()`), with a caption bar (`#rcp`). Uses speechSynthesis; voice/speed in Settings (`recap`, `voice`, `recapRate` in `gd-settings`).
 - **Photo frame:** after N idle minutes (no game on/soon) a full-screen slideshow of family photos + team slides, clock and next game.
@@ -61,7 +61,7 @@ The iPad picks up a new version on next open, or at the latest at the app's own 
 - **Settings tab** (hash `#options` — `#settings` is reserved by claude.ai): names, message, photos (stored in IndexedDB `gameday`), feature switches, frame timing, appearance, background, SeatGeek key, hide teams. Stored in `gd-settings`.
 
 Keep existing localStorage keys/shape when changing things so the parents' saved data survives updates:
-`gd-settings`, `gd-show`, `gd-lg`, `gd-note`, `gd-daily`, `gd-shoot`, `gd-sound` (legacy).
+`gd-settings`, `gd-show`, `gd-lg`, `gd-sview`, `gd-note`, `gd-daily`, `gd-shoot`, `gd-sound` (legacy).
 
 ## Design decisions the owner made
 

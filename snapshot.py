@@ -79,8 +79,28 @@ def find_group(node, ab):
         rows.append({"abbr": (t.get("abbreviation") or "").upper(), "name": t.get("shortDisplayName") or t.get("name") or t.get("displayName"),
                      "logo": ((t.get("logos") or [{}])[0].get("href")) or "",
                      "w": stat(e, "wins"), "l": stat(e, "losses"), "otl": stat(e, "otLosses"), "pts": stat(e, "points"),
-                     "gb": stat(e, "gamesBehind"), "pct": stat(e, "winPercent"), "gp": stat(e, "gamesPlayed")})
+                     "gb": stat(e, "gamesBehind"), "pct": stat(e, "winPercent"), "gp": stat(e, "gamesPlayed"),
+                     "rw": stat(e, "regWins"), "row": stat(e, "rotWins")})
     return {"name": best[0], "rows": rows}
+
+def row_of(e):
+    t = e["team"]
+    return {"abbr": (t.get("abbreviation") or "").upper(), "name": t.get("shortDisplayName") or t.get("name") or t.get("displayName"),
+            "logo": ((t.get("logos") or [{}])[0].get("href")) or "",
+            "w": stat(e, "wins"), "l": stat(e, "losses"), "otl": stat(e, "otLosses"), "pts": stat(e, "points"),
+            "gb": stat(e, "gamesBehind"), "pct": stat(e, "winPercent"), "gp": stat(e, "gamesPlayed"),
+            "rw": stat(e, "regWins"), "row": stat(e, "rotWins")}
+
+def find_conf(node, ab):
+    """Mirrors findConf() in index.src.html: the conference/league whose divisions include the team."""
+    has = lambda n: any((x["team"].get("abbreviation") or "").upper() == ab for x in (n.get("standings") or {}).get("entries") or [])
+    ch = node.get("children") or []
+    if ch and all((c.get("standings") or {}).get("entries") for c in ch) and any(has(c) for c in ch):
+        return {"name": node.get("name") or "", "divs": [{"name": c.get("name") or "", "rows": [row_of(e) for e in c["standings"]["entries"]]} for c in ch]}
+    for c in ch:
+        r = find_conf(c, ab)
+        if r: return r
+    return None
 
 now = datetime.date.today(); y, m = now.year, now.month - 1  # m zero-based like JS
 def seasons(league):
@@ -89,7 +109,7 @@ def seasons(league):
     if m <= 2: return [y - 1, y]
     return [y]
 
-games, meta, stand = {}, {}, {}
+games, meta, stand, conf = {}, {}, {}, {}
 for key, (sport, league, ab, _) in TEAMS.items():
     out = {}
     for s in seasons(league):
@@ -117,6 +137,8 @@ for sport, league, q in (("hockey", "nhl", ""), ("baseball", "mlb", f"&season={m
         if lg == league:
             g = find_group(d, ab)
             if g: stand[key] = g
+            c = find_conf(d, ab)
+            if c: conf[key] = c
 
 # Logos for every team in both leagues, embedded as small WebP images
 import base64, io
@@ -211,7 +233,7 @@ for sport, league in (("hockey", "nhl"), ("baseball", "mlb")):
 print("today", day, len(today["events"]))
 
 snap = {"today": today, "details": details, "logos": logos, "at":datetime.datetime.now(datetime.timezone.utc).isoformat(), "mlbYear": mlb_season,
-        "games": games, "meta": meta, "stand": stand}
+        "games": games, "meta": meta, "stand": stand, "conf": conf}
 src = open(sys.argv[1]).read()
 html = src.replace("/*SNAPSHOT*/null", json.dumps(snap, separators=(",", ":")))
 open(sys.argv[2], "w").write(html)

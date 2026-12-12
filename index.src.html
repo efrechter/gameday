@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-12b";
+var GD_V="12-12c";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-12b)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-12c)</small></p></div>
 </section>
 
 <style>
@@ -259,6 +259,13 @@ tr.me td:first-child{box-shadow:inset 5px 0 var(--a)}
 .seg button small{font:500 14px Barlow,sans-serif;margin-left:8px}
 .seg button[aria-selected=true]{background:var(--pan);color:var(--ink);box-shadow:0 1px 3px rgba(15,26,44,.15)}
 .tn em{font-style:normal}
+.sbar{display:flex;flex-wrap:wrap;gap:0 12px}
+tr.sec td{background:var(--soft);color:var(--mute);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.05em;text-align:left;padding:6px 8px}
+tr.cut td{border-top:3px dashed var(--hot)}
+.rk{display:inline-block;min-width:2.6em;font-size:13px;font-weight:700;color:var(--mute)}
+tr.me .rk{color:#fff}
+.cutnote{margin:8px 0 0;font-size:14px;color:var(--mute)}
+.cutnote b{color:var(--hot)}
 </style>
 <style>
 .sets{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:20px;align-items:start;margin-top:6px}
@@ -360,7 +367,7 @@ tr.me td:first-child{box-shadow:inset 5px 0 var(--a)}
 
 <section id="v-options" hidden><div class="sets" id="sets"></div></section>
 
-<section id="v-standings" hidden><div class="seg" id="lgs" role="tablist" aria-label="League"></div><div class="stand" id="stand"></div></section>
+<section id="v-standings" hidden><div class="sbar"><div class="seg" id="lgs" role="tablist" aria-label="League"></div><div class="seg" id="sview" role="tablist" aria-label="Standings view"></div></div><div class="stand" id="stand"></div></section>
 </main>
 
 <style>footer{max-width:1240px;margin:0 auto;padding:6px 20px 28px;color:var(--mute);font-size:14px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 18px}
@@ -528,7 +535,7 @@ const BYABBR={};for(const k in TEAMS)BYABBR[TEAMS[k].abbr]=k;
 const API="https://site.api.espn.com/apis/";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const S={sg:{},det:{},seen:{},primed:false,queue:[],open:null,sound:true,games:{},meta:{},stand:{},mode:"loading",updated:null,mlbYear:null,view:"home",photo:0,month:null,sel:null,show:{nyy:true,nyr:true,nym:true,nyi:true}};
+const S={conf:{},sview:"div",sg:{},det:{},seen:{},primed:false,queue:[],open:null,sound:true,games:{},meta:{},stand:{},mode:"loading",updated:null,mlbYear:null,view:"home",photo:0,month:null,sel:null,show:{nyy:true,nyr:true,nym:true,nyi:true}};
 try{const v=JSON.parse(localStorage.getItem("gd-show"));if(v)Object.assign(S.show,v)}catch(e){}
 const DEF={names:CONFIG.people.map(p=>p.name),message:CONFIG.message,messageFrom:CONFIG.messageFrom,alerts:true,sound:true,liveDetail:true,rival:true,
   recap:true,voice:"",recapRate:1,frame:true,frameAfter:CONFIG.frameAfterMinutes||10,sgId:"",brag:true,bgx:"auto",theme:"auto",nightStart:CONFIG.nightStart,nightEnd:CONFIG.nightEnd,hide:{}};
@@ -538,6 +545,7 @@ const saveSet=()=>{try{localStorage.setItem("gd-settings",JSON.stringify(SET))}c
 function applyNames(){CONFIG.people.forEach((p,i)=>{p.name=(SET.names[i]||"").trim()||DEF.names[i];p.teams.forEach(k=>OWNER[k]=p.name)})}
 applyNames();
 S.myPhotos=[];const allPhotos=()=>[...CONFIG.photos,...S.myPhotos.map(p=>p.url)];
+try{if(localStorage.getItem("gd-sview")==="wc")S.sview="wc"}catch(e){}
 {const m=new Date().getMonth();S.lg=(m>=9||m<=2)?"nhl":"mlb";try{const v=localStorage.getItem("gd-lg");if(v==='nhl'||v==='mlb')S.lg=v}catch(e){}}
 
 /* ---------- dates ---------- */
@@ -636,19 +644,24 @@ function findGroup(node,ab){let best=null;
     if(e&&e.some(x=>((x.team&&x.team.abbreviation)||"").toUpperCase()===ab)&&(!best||e.length<best.e.length))best={name:n.name||"",e};
     (n.children||[]).forEach(walk)})(node);
   if(!best)return null;
-  return{name:best.name,rows:best.e.map(e=>{const t=e.team||{};return{abbr:(t.abbreviation||"").toUpperCase(),name:t.shortDisplayName||t.name||t.displayName,
-    logo:(t.logos&&t.logos[0]&&t.logos[0].href)||"",w:stat(e,"wins"),l:stat(e,"losses"),otl:stat(e,"otLosses"),pts:stat(e,"points"),gb:stat(e,"gamesBehind"),pct:stat(e,"winPercent"),gp:stat(e,"gamesPlayed")}})}}
+  return{name:best.name,rows:best.e.map(rowOf)}}
+function rowOf(e){const t=e.team||{};return{abbr:(t.abbreviation||"").toUpperCase(),name:t.shortDisplayName||t.name||t.displayName,
+    logo:(t.logos&&t.logos[0]&&t.logos[0].href)||"",w:stat(e,"wins"),l:stat(e,"losses"),otl:stat(e,"otLosses"),pts:stat(e,"points"),gb:stat(e,"gamesBehind"),pct:stat(e,"winPercent"),gp:stat(e,"gamesPlayed"),rw:stat(e,"regWins"),row:stat(e,"rotWins")}}
+function findConf(node,ab){let out=null;const has=n=>((n.standings&&n.standings.entries)||[]).some(x=>((x.team&&x.team.abbreviation)||"").toUpperCase()===ab);
+  (function walk(n){if(!n||typeof n!=="object"||out)return;const ch=n.children||[];
+    if(ch.length&&ch.every(c=>c.standings&&c.standings.entries)&&ch.some(has)){out={name:n.name||"",divs:ch.map(c=>({name:c.name||"",rows:c.standings.entries.map(rowOf)}))};return}
+    ch.forEach(walk)})(node);return out}
 async function loadStandings(){
   const n=new Date(),y=n.getFullYear(),m=n.getMonth(),ms=m>=10?y:(m<=2?y-1:y);
   for(const[sp,lg,q]of[["hockey","nhl",""],["baseball","mlb",`&season=${ms}`]]){
     try{const d=await getJSON(`${API}v2/sports/${sp}/${lg}/standings?level=3${q}`);
-      for(const k in TEAMS)if(TEAMS[k].league===lg){const g=findGroup(d,TEAMS[k].abbr);if(g)S.stand[k]=g}
+      for(const k in TEAMS)if(TEAMS[k].league===lg){const g=findGroup(d,TEAMS[k].abbr);if(g)S.stand[k]=g;const c=findConf(d,TEAMS[k].abbr);if(c)S.conf[k]=c}
       if(lg==="mlb")S.mlbYear=ms}catch(e){}}}
 if(SNAP&&SNAP.details)for(const id in SNAP.details)try{S.det[id]=normDetail(SNAP.details[id])}catch(e){}
 function useSnapshot(){
   if(!SNAP)return false;
   for(const k in SNAP.games)S.games[k]=SNAP.games[k].map(g=>({...g,date:new Date(g.date)}));
-  S.meta=SNAP.meta||{};S.stand=SNAP.stand||{};S.mlbYear=SNAP.mlbYear;S.updated=new Date(SNAP.at);S.mode="snapshot";return true}
+  S.meta=SNAP.meta||{};S.stand=SNAP.stand||{};S.conf=SNAP.conf||{};S.mlbYear=SNAP.mlbYear;S.updated=new Date(SNAP.at);S.mode="snapshot";return true}
 async function loadAll(){
   if(S.mode==="loading"&&useSnapshot())render();
   const ok=await Promise.all(Object.keys(TEAMS).map(k=>loadTeam(k).then(()=>true,()=>false)));
@@ -789,19 +802,39 @@ function renderDay(){const[y,m,d]=S.sel.split("-").map(Number),dt=new Date(y,m-1
   setHTML($("#dayview"),`<h3>${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</h3>${l.length?l.map(gameRow).join(""):`<p class="mute">No games for these teams.</p>`}`)}
 
 /* ---------- standings ---------- */
+const num=x=>parseFloat(x)||0;
+const pct3=x=>x.toFixed(3).replace(/^0/,"");
+const nhlWin=r=>{const gp=num(r.gp)||num(r.w)+num(r.l)+num(r.otl);return gp?num(r.w)/gp:0};
+const mlbWin=r=>{const g=num(r.w)+num(r.l);return g?num(r.w)/g:0};
+const nhlSort=(a,b)=>num(b.pts)-num(a.pts)||num(a.gp)-num(b.gp)||num(b.rw)-num(a.rw)||num(b.row)-num(a.row)||num(b.w)-num(a.w);
+const mlbSort=(a,b)=>mlbWin(b)-mlbWin(a)||num(b.w)-num(a.w);
+const shortDiv=n=>String(n).replace(/^(American|National) League\s+/,"").replace(/\s+Division$/,"");
+const gbFmt=x=>{const a=Math.abs(x),t=(a%1?a.toFixed(1):String(a));return x===0?"–":x<0?"+"+t:t};
+function standRow(r,lg,keys,cols,rank,cls){const k=BYABBR[r.abbr],me=k&&keys.includes(k);
+  return`<tr class="${[me?"me":"",cls||""].join(" ").trim()}"${me?` style="--c:${TEAMS[k].c1};--a:${TEAMS[k].c2}"`:""}><td><span class="tn">${rank!=null?`<span class="rk">${esc(rank)}</span>`:""}${logoH(L(lg,r.abbr,r.logo),r.abbr)}<em>${esc(r.name)}</em></span></td>${cols.map(c=>`<td>${esc(c(r))}</td>`).join("")}</tr>`}
+const NHLC=[r=>r.gp,r=>r.w,r=>r.l,r=>r.otl,r=>r.pts,r=>pct3(nhlWin(r))],NHLH=["GP","W","L","OT","PTS","WIN%"];
 function renderStand(){
-  const groups=new Map();
-  for(const k of["nyr","nyi","nyy","nym"]){const s=S.stand[k];if(!s)continue;const id=TEAMS[k].league+s.name,e=groups.get(id)||{s,keys:[],lg:TEAMS[k].league};e.keys.push(k);groups.set(id,e)}
   setHTML($("#lgs"),[["nhl","NHL","Rangers · Islanders"],["mlb","MLB","Yankees · Mets"]].map(([v,t,sub])=>`<button role="tab" data-lg="${v}" aria-selected="${S.lg===v}">${t}<small>${sub}</small></button>`).join(""));
-  const shown=[...groups.values()].filter(g=>g.lg===S.lg);
-  if(!shown.length)return setHTML($("#stand"),`<p class="mute">Standings aren't available right now.</p>`);
-  setHTML($("#stand"),shown.map(({s,keys,lg})=>{const hk=lg==="nhl";
-    const rows=[...s.rows].sort(hk?(a,b)=>(+b.pts||0)-(+a.pts||0)||(+a.gp||0)-(+b.gp||0):(a,b)=>parseFloat(b.pct||0)-parseFloat(a.pct||0));
-    const cols=hk?["GP","W","L","OT","PTS"]:["W","L","PCT","GB"];
-    const cap=keys.map(k=>`${esc(OWNER[k])}'s ${TEAMS[k].name}`).join(" vs ")+(!hk&&mlbOff()&&S.mlbYear?` · final ${S.mlbYear} standings`:"");
-    return`<div class="st"><h3>${esc(s.name)}</h3><p class="mute">${cap}</p><table><thead><tr><th>Team</th>${cols.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>{
-      const k=BYABBR[r.abbr],me=k&&keys.includes(k),v=hk?[r.gp,r.w,r.l,r.otl,r.pts]:[r.w,r.l,r.pct,r.gb];
-      return`<tr${me?` class="me" style="--c:${TEAMS[k].c1};--a:${TEAMS[k].c2}"`:""}><td><span class="tn">${logoH(L(lg,r.abbr,r.logo),r.abbr)}<em>${esc(r.name)}</em></span></td>${v.map(x=>`<td>${esc(x)}</td>`).join("")}</tr>`}).join("")}</tbody></table></div>`}).join(""))}
+  setHTML($("#sview"),[["div","Division"],["wc","Wild card"]].map(([v,t])=>`<button role="tab" data-sv="${v}" aria-selected="${S.sview===v}">${t}</button>`).join(""));
+  const hk=S.lg==="nhl",cap=keys=>keys.map(k=>`${esc(OWNER[k])}'s ${TEAMS[k].name}`).join(" vs ")+(!hk&&mlbOff()&&S.mlbYear?` · final ${S.mlbYear} standings`:"");
+  const src=S.sview==="wc"?S.conf:S.stand,groups=new Map();
+  for(const k of["nyr","nyi","nyy","nym"]){const s=src[k];if(!s||TEAMS[k].league!==S.lg)continue;const e=groups.get(s.name)||{s,keys:[]};e.keys.push(k);groups.set(s.name,e)}
+  if(!groups.size)return setHTML($("#stand"),`<p class="mute">Standings aren't available right now.</p>`);
+  const MLBC=[r=>r.w,r=>r.l,r=>pct3(mlbWin(r))];
+  setHTML($("#stand"),[...groups.values()].map(({s,keys})=>{
+    if(S.sview!=="wc"){const rows=[...s.rows].sort(hk?nhlSort:mlbSort),cols=hk?NHLC:[...MLBC,r=>r.gb],head=hk?NHLH:["W","L","WIN%","GB"];
+      return`<div class="st"><h3>${esc(s.name)}</h3><p class="mute">${cap(keys)}</p><table><thead><tr><th>Team</th>${head.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${rows.map(r=>standRow(r,S.lg,keys,cols)).join("")}</tbody></table></div>`}
+    const top=hk?3:1,nwc=hk?2:3,sort=hk?nhlSort:mlbSort,divs=s.divs.map(d=>({name:shortDiv(d.name),rows:[...d.rows].sort(sort)})),mine=d=>d.rows.some(r=>keys.includes(BYABBR[r.abbr]));if(hk)divs.sort((a,b)=>mine(b)-mine(a));
+    const rest=divs.flatMap(d=>d.rows.slice(top)).sort(sort),span=(hk?NHLH:[0,0,0,0]).length+1;let body="";
+    if(hk){divs.forEach(d=>{body+=`<tr class="sec"><td colspan="${span}">${esc(d.name)}</td></tr>`+d.rows.slice(0,3).map((r,i)=>standRow(r,"nhl",keys,NHLC,String(i+1))).join("")});
+      body+=`<tr class="sec"><td colspan="${span}">Wild card</td></tr>`+rest.map((r,i)=>standRow(r,"nhl",keys,NHLC,i<nwc?"WC"+(i+1):"",i===nwc?"cut":"")).join("")}
+    else{const ref=rest[nwc-1],gbw=r=>ref?gbFmt(((num(ref.w)-num(r.w))+(num(r.l)-num(ref.l)))/2):"",cols=[...MLBC,gbw];
+      const leaders=divs.map(d=>({d:d.name,r:d.rows[0]})).filter(x=>x.r).sort((a,b)=>mlbSort(a.r,b.r));
+      body+=`<tr class="sec"><td colspan="5">Division leaders</td></tr>`+leaders.map(x=>standRow(x.r,"mlb",keys,[...MLBC,()=>""],x.d)).join("");
+      body+=`<tr class="sec"><td colspan="5">Wild card</td></tr>`+rest.map((r,i)=>standRow(r,"mlb",keys,cols,i<nwc?"WC"+(i+1):"",i===nwc?"cut":"")).join("")}
+    const head=hk?NHLH:["W","L","WIN%","WC GB"],title=s.name.replace(/^Eastern|^Western/,m=>m)+" wild card";
+    const note=hk?`Top 3 in each division plus <b>2 wild cards</b> make the playoffs. Below the dashed line is out for now.`:`3 division winners plus <b>3 wild cards</b> make the playoffs. WC GB is games behind the last wild card spot.`;
+    return`<div class="st"><h3>${esc(title)}</h3><p class="mute">${cap(keys)}</p><table><thead><tr><th>Team</th>${head.map(c=>`<th>${c}</th>`).join("")}</tr></thead><tbody>${body}</tbody></table><p class="cutnote">${note}</p></div>`}).join(""))}
 
 /* ---------- frame ---------- */
 function clock(){const n=new Date(),h=n.getHours(),names=CONFIG.people.map(p=>p.name).join(" & "),a=+SET.nightStart,b=+SET.nightEnd;
@@ -1168,6 +1201,7 @@ $("#snd").addEventListener("click",()=>{if(!(SET.sound&&S.wasLocked)){SET.sound=
 $("#frame").addEventListener("click",stopFrame);
 setInterval(()=>{if(S.frame){if(soon())stopFrame();else frameTick()}
   else if(SET.frame&&!S.speaking&&S.mode!=="loading"&&S.view!=="options"&&Date.now()-lastTouch>SET.frameAfter*6e4&&!soon()&&$("#sheet").hidden&&$("#alert").hidden)startFrame()},20000);
+$("#sview").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.sview=b.dataset.sv;try{localStorage.setItem("gd-sview",S.sview)}catch(x){}renderStand()});
 $("#lgs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lg=b.dataset.lg;try{localStorage.setItem("gd-lg",S.lg)}catch(x){}renderStand()});
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
 $("#cal").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;S.sel=b.dataset.d;
