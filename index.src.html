@@ -532,7 +532,8 @@ function until(d){const ms=d-new Date();if(ms<=0)return"starting now";const h=Ma
 const mlbOff=()=>{const m=new Date().getMonth();return m>=10||m<=1||(m===2&&new Date().getDate()<24)};
 
 /* ---------- data ---------- */
-async function getJSON(u){const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw new Error(r.status);return r.json()}
+async function getJSON(u,ms=12000){const c=typeof AbortController!=="undefined"?new AbortController():null,t=c&&setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(u,{cache:"no-store",signal:c?c.signal:undefined});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}}
 function seasonsFor(t){const n=new Date(),y=n.getFullYear(),m=n.getMonth();
   if(t.league==="nhl")return[m>=7?y+1:y];if(m>=10)return[y,y+1];if(m<=2)return[y-1,y];return[y]}
 function score(c){const s=c&&c.score;if(s==null)return null;return typeof s==="object"?(s.displayValue??s.value):s}
@@ -625,8 +626,9 @@ function useSnapshot(){
   for(const k in SNAP.games)S.games[k]=SNAP.games[k].map(g=>({...g,date:new Date(g.date)}));
   S.meta=SNAP.meta||{};S.stand=SNAP.stand||{};S.mlbYear=SNAP.mlbYear;S.updated=new Date(SNAP.at);S.mode="snapshot";return true}
 async function loadAll(){
+  if(S.mode==="loading"&&useSnapshot())render();
   const ok=await Promise.all(Object.keys(TEAMS).map(k=>loadTeam(k).then(()=>true,()=>false)));
-  if(ok.some(Boolean)){await Promise.all([loadLive(),loadStandings()]);S.mode="live";S.updated=new Date()}
+  if(ok.some(Boolean)){S.mode="live";S.updated=new Date();render();await Promise.all([loadLive(),loadStandings()]);S.updated=new Date()}
   else if(S.mode!=="live"&&!useSnapshot())S.mode="offline";
   render()}
 
