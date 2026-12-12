@@ -54,6 +54,7 @@ The iPad picks up a new version on next open, or at the latest at the app's own 
 - **Winner's note:** after a crosstown game the winner can leave a sticky note on the loser's side until the next crosstown game starts (`gd-note`).
 - **Calendar** (month grid, team filters), **Standings** (NHL / MLB toggle).
 - **Games tab:** "Call it" = daily pick'em on every NHL/MLB game today, who gets more right wins the day, all-time days won (`gd-daily`); "Shootout" = two-player Rangers vs Islanders penalty shootout (`gd-shoot`).
+- **Read-aloud recap:** header button ("Morning recap"/"Today's recap") reads last night's results, crosstown point + series score, live games, today's games with TV, next games, Opening Day countdown, yesterday's Call it winner and a fresh winner's note (`recapLines()`), with a caption bar (`#rcp`). Uses speechSynthesis; voice/speed in Settings (`recap`, `voice`, `recapRate` in `gd-settings`).
 - **Photo frame:** after N idle minutes (no game on/soon) a full-screen slideshow of family photos + team slides, clock and next game.
 - **Night mode:** dark palette between set hours. **Themed background:** ice rink Oct–Mar, ballpark Apr–Sep.
 - **Settings tab** (hash `#options` — `#settings` is reserved by claude.ai): names, message, photos (stored in IndexedDB `gameday`), feature switches, frame timing, appearance, background, SeatGeek key, hide teams. Stored in `gd-settings`.
@@ -84,8 +85,9 @@ Keep existing localStorage keys/shape when changing things so the parents' saved
 
 - ESPN blocks requests whose user agent says "HeadlessChrome". When testing live data with Playwright, launch with `channel="chromium"` (full browser) and an iPad user agent, and serve the folder over `python3 -m http.server`.
 - To test the fallback path, block `site.api.espn.com` requests; the app should show the embedded snapshot.
+- Headless WebKit on this Mac ignores Playwright mouse clicks (even on old builds); trigger buttons with `element.click()` via `page.evaluate`. Stub `speechSynthesis` with an init script to capture what the recap would say.
 - Check iPad landscape (1180×820) and portrait (820×1180) screenshots before pushing.
 
 ## Ideas not built yet
 
-Christmas-morning reveal animation with a personal message; morning recap read aloud (speechSynthesis); recorded voice clips as celebration sounds; syncing picks/notes between devices (needs a small shared database); ESPN-style score ticker; "smooth mode" for older iPads.
+Christmas-morning reveal animation with a personal message; recorded voice clips as celebration sounds; syncing picks/notes between devices (needs a small shared database); ESPN-style score ticker; "smooth mode" for older iPads.

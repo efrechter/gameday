@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-11d";
+var GD_V="12-12a";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -77,12 +77,19 @@ nav a.on{background:var(--ink);color:var(--bg)}
 .snd{margin-left:auto;min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--pan);font-weight:600;color:var(--mute);display:inline-flex;align-items:center;gap:8px}
 .snd[aria-pressed=true]{color:var(--ink)}
 .snd.lock{background:#fff6dc;border-color:#f1d27a;color:#6b4e00}
+.snd[hidden]{display:none}
+#rcb:not([hidden])+.snd{margin-left:0}
+.rcp{position:fixed;z-index:44;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 32px));display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 16px;padding:14px 18px;border-radius:20px;background:#0b1630;color:#fff;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.rcp[hidden]{display:none}
+.rcp small{grid-column:1;color:var(--gold);font-weight:700;font-size:14px}
+.rcp p{grid-column:1;margin:0;font:600 clamp(20px,2.6vw,26px)/1.25 Barlow,sans-serif}
+.rcp .btn{grid-column:2;grid-row:1/3;background:#fff;color:#0b1630;border-color:#fff}
 main{max-width:1240px;margin:0 auto;padding:0 20px 20px}
 </style>
 <div class="hero"><header class="top">
   <div><h1 id="greet">Game Day</h1><p id="today"></p></div>
   <div class="clock" id="clock"></div>
-  <nav id="tabs"><a href="#home" data-v="home">Home</a><a href="#calendar" data-v="calendar">Calendar</a><a href="#standings" data-v="standings">Standings</a><a href="#games" data-v="games">Games</a><a href="#options" data-v="options">Settings</a><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound on</span></button></nav>
+  <nav id="tabs"><a href="#home" data-v="home">Home</a><a href="#calendar" data-v="calendar">Calendar</a><a href="#standings" data-v="standings">Standings</a><a href="#games" data-v="games">Games</a><a href="#options" data-v="options">Settings</a><button class="snd" id="rcb" hidden aria-pressed="false"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg><span>Morning recap</span></button><button class="snd" id="snd" aria-pressed="true"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Sound on</span></button></nav>
 </header></div>
 <main>
 
@@ -187,7 +194,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-11d)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-12a)</small></p></div>
 </section>
 
 <style>
@@ -484,6 +491,7 @@ html.night #frame .fo{opacity:.8}
 <div id="frame" hidden></div>
 <div class="sheet" id="sheet" hidden><div class="sh-in" role="dialog" aria-modal="true" aria-label="Game details"><button class="x" aria-label="Close">×</button><div id="shc"></div></div></div>
 <div class="alert" id="alert" hidden role="alert"></div>
+<div class="rcp" id="rcp" hidden aria-live="polite"></div>
 
 <script>
 (function(){
@@ -513,7 +521,7 @@ const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&
 const S={sg:{},det:{},seen:{},primed:false,queue:[],open:null,sound:true,games:{},meta:{},stand:{},mode:"loading",updated:null,mlbYear:null,view:"home",photo:0,month:null,sel:null,show:{nyy:true,nyr:true,nym:true,nyi:true}};
 try{const v=JSON.parse(localStorage.getItem("gd-show"));if(v)Object.assign(S.show,v)}catch(e){}
 const DEF={names:CONFIG.people.map(p=>p.name),message:CONFIG.message,messageFrom:CONFIG.messageFrom,alerts:true,sound:true,liveDetail:true,rival:true,
-  frame:true,frameAfter:CONFIG.frameAfterMinutes||10,sgId:"",brag:true,bgx:"auto",theme:"auto",nightStart:CONFIG.nightStart,nightEnd:CONFIG.nightEnd,hide:{}};
+  recap:true,voice:"",recapRate:1,frame:true,frameAfter:CONFIG.frameAfterMinutes||10,sgId:"",brag:true,bgx:"auto",theme:"auto",nightStart:CONFIG.nightStart,nightEnd:CONFIG.nightEnd,hide:{}};
 let SET=JSON.parse(JSON.stringify(DEF));
 try{const v=JSON.parse(localStorage.getItem("gd-settings"));if(v)SET={...SET,...v};else if(localStorage.getItem("gd-sound")==="off")SET.sound=false}catch(e){}
 const saveSet=()=>{try{localStorage.setItem("gd-settings",JSON.stringify(SET))}catch(e){}};
@@ -788,7 +796,7 @@ function clock(){const n=new Date(),h=n.getHours(),names=CONFIG.people.map(p=>p.
   applyBg();document.documentElement.classList.toggle("night",SET.theme==="dark"||(SET.theme==="auto"&&(a>b?(h>=a||h<b):(h>=a&&h<b))));
   $("#greet").textContent=`${h<12?"Good morning":h<17?"Good afternoon":"Good evening"}, ${names}`;
   $("#today").textContent=n.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
-  $("#clock").textContent=fTime(n)}
+  $("#clock").textContent=fTime(n);renderRcb()}
 function renderFoot(){$("#foot").textContent=(S.mode==="live"?`Updated ${fTime(S.updated)}`:S.mode==="snapshot"?"Saved schedules":"")+" · Schedules, scores and standings from ESPN · version "+(window.GD_V||"")}
 function render(){if(S.view==="games"&&(S.game||"pick")==="pick")renderPick();clock();renderHome();renderFilters();renderCal();renderStand();renderFoot();if(S.open)renderSheet()}
 
@@ -1012,6 +1020,11 @@ function renderSettings(){
     ${tog("rival","House-divided banner","Countdown to Rangers–Islanders and Yankees–Mets games",SET.rival)}
     ${tog("brag","Bragging rights and notes","Troy vs Donna season score, and a note from the winner of each crosstown game",SET.brag)}
     <div class="btns"><button class="btn" data-act="alert">Preview a score alert</button></div></div>
+  <div class="grp"><h3>Read-aloud recap</h3><p>A button at the top of the screen reads last night's scores, any games on now and today's schedule out loud.</p>
+    ${tog("recap","Recap button","Shows the Morning recap button next to Sound",SET.recap)}
+    <label class="row"><span><b>Voice</b><small>For more natural voices, download one on the iPad under Settings › Accessibility › Spoken Content › Voices › English</small></span><select data-s="voice" data-str="1"><option value="">Automatic</option>${(canSpeak()?enVoices():[]).map(v=>`<option value="${esc(v.name)}"${SET.voice===v.name?" selected":""}>${esc(v.name)}</option>`).join("")}</select></label>
+    <label class="row"><span><b>Speed</b></span><select data-s="recapRate">${opts([0.85,1,1.15],SET.recapRate,v=>({0.85:"Slower",1:"Normal",1.15:"Faster"})[v])}</select></label>
+    <div class="btns"><button class="btn" data-act="recap">Play the recap now</button></div></div>
   <div class="grp"><h3>Photo frame</h3>
     ${tog("frame","Photo frame when idle","Slideshow with the clock and next game",SET.frame)}
     <label class="row"><span><b>Start after</b><small>Minutes without anyone touching the screen</small></span><select data-s="frameAfter">${opts([2,5,10,15,30,60],SET.frameAfter,v=>v+" min")}</select></label>
@@ -1034,7 +1047,7 @@ $("#sets").addEventListener("change",e=>{const t=e.target,k=t.dataset.s;
   if(t.id==="addPh"){const f=[...t.files];t.value="";if(f.length)addPhotos(f);return}
   if(!k)return;
   if(t.type==="checkbox"){if(k.startsWith("show."))SET.hide[k.slice(5)]=!t.checked;else SET[k]=t.checked}
-  else if(t.tagName==="SELECT")SET[k]=+t.value;
+  else if(t.tagName==="SELECT")SET[k]=t.dataset.str?t.value:+t.value;
   setChanged();if(k.startsWith("names."))renderSettings()});
 $("#sets").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.del){try{await PDB.run("readwrite",s=>s.delete(+b.dataset.del))}catch(x){}loadPhotos();return}
@@ -1042,6 +1055,7 @@ $("#sets").addEventListener("click",async e=>{const b=e.target.closest("button")
   if(b.dataset.themeV){SET.theme=b.dataset.themeV;setChanged();renderSettings();return}
   const a=b.dataset.act;
   if(a==="alert")testAlert();
+  else if(a==="recap")playRecap();
   else if(a==="frame"){e.stopPropagation();startFrame()}
   else if(a==="reset"){if(b.dataset.sure){SET=JSON.parse(JSON.stringify(DEF));setChanged();renderSettings()}else{b.dataset.sure="1";b.textContent="Tap again to reset everything";setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent="Reset all settings"}},4000)}}});
 
@@ -1061,6 +1075,70 @@ function playSound(horn){if(!SET.sound||!running())return;const t0=AC.currentTim
     const ro=AC.createBufferSource(),bp=AC.createBiquadFilter(),rg=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();ro.buffer=buf;bp.type="bandpass";bp.frequency.value=900;bp.Q.value=.6;
     rg.gain.setValueAtTime(0,t0+.1);rg.gain.linearRampToValueAtTime(.75,t0+.9);rg.gain.linearRampToValueAtTime(.45,t0+2.4);rg.gain.linearRampToValueAtTime(0,t0+3.8);
     lfo.frequency.value=6;lg.gain.value=.12;lfo.connect(lg);lg.connect(rg.gain);ro.connect(bp);bp.connect(rg);rg.connect(out);lfo.start(t0);lfo.stop(t0+4);ro.start(t0+.1);ro.stop(t0+4)}}
+/* ---------- read-aloud recap ---------- */
+const ORD={"1st":"first","2nd":"second","3rd":"third","4th":"fourth","5th":"fifth","6th":"sixth","7th":"seventh","8th":"eighth","9th":"ninth","OT":"overtime","SO":"shootout"};
+const canSpeak=()=>"speechSynthesis" in window&&typeof SpeechSynthesisUtterance!=="undefined";
+const seriesName=lg=>lg==="nhl"?"Battle of New York":"Subway Series";
+const sayTime=d=>{const h=d.getHours(),m=d.getMinutes();return`${h%12||12}${m?":"+String(m).padStart(2,"0"):""} ${h<12?"AM":"PM"}`};
+const dayPart=d=>{const h=d.getHours();return h<12?"This morning":h<17?"This afternoon":"Tonight"};
+const TVSAY={"NHL Net":"NHL Network","MLB Net":"MLB Network","MSGSN":"MSG Sportsnet","MSG2":"MSG 2","ESPN Unlmtd":"ESPN"};
+const tvSay=g=>{const l=[...new Set((g.tv||[]).map(t=>(TVSAY[t]||t).replace(/\+/g," plus")))];return l.length?`, on ${l.join(" and ")}`:""};
+const extraSay=d=>{d=String(d||"");const m=d.match(/Final\/(\d+)/);return/SO/.test(d)?" in a shootout":/OT/.test(d)?" in overtime":m?` in ${m[1]} innings`:""};
+const ordDay=n=>n+(n%10===1&&n!==11?"st":n%10===2&&n!==12?"nd":n%10===3&&n!==13?"rd":"th");
+function liveWhen(d,lg){d=String(d||"");let m;
+  if(lg==="nhl"){if(m=d.match(/^(\d+):\d+\s*-\s*(\S+)/)){const mins=+m[1],p=ORD[m[2]]||m[2],w=p==="overtime"?"overtime":"the "+p;return mins?`, with ${mins} minute${mins>1?"s":""} left in ${w}`:`, with under a minute left in ${w}`}
+    if(m=d.match(/^End of (\S+)/))return`, at the end of the ${ORD[m[1]]||m[1]}`;return/int/i.test(d)?", at intermission":""}
+  if(m=d.match(/^(Top|Bot|Bottom|Mid|Middle|End)\w*\s+(\d+\w*)/i))return`, in the ${{top:"top",bot:"bottom",bottom:"bottom",mid:"middle",middle:"middle",end:"end"}[m[1].toLowerCase()]} of the ${ORD[m[2]]||m[2]}`;
+  return""}
+const visible=e=>e.keys.some(k=>!SET.hide[k]);
+function seriesLine(lg){const P=CONFIG.people,t=tallies().find(x=>x.lg===lg);if(!t||!t.list.length)return"";const w=t.w;
+  return w[0]===w[1]?`The series is tied ${w[0]} to ${w[1]}.`:`${P[w[0]>w[1]?0:1].name} leads the series ${Math.max(...w)} to ${Math.min(...w)}.`}
+function recapLines(){
+  const P=CONFIG.people,now=new Date(),h=now.getHours(),out=[],all=allGames().filter(visible),y0=+day0(now)-864e5;
+  out.push(`Good ${h<12?"morning":h<17?"afternoon":"evening"}, ${P.map(p=>p.name).join(" and ")}.`,`It's ${now.toLocaleDateString([],{weekday:"long"})}, ${now.toLocaleDateString([],{month:"long"})} ${ordDay(now.getDate())}.`);
+  const done=all.filter(e=>e.g.state==="post"&&e.g.my!=null&&e.g.their!=null&&+e.g.date>=y0&&e.g.date<now);
+  let lastPre="";
+  for(const e of done){const g=e.g,p0=daysTo(g.date)===0?"Earlier today":g.date.getHours()>=17?"Last night":"Yesterday",pre=p0===lastPre?"And":p0,ex=extraSay(g.detail),ok=BYABBR[g.opp.abbr];
+    if(g.rival&&ok){const wk=winnerOf(g),lk=wk===g.key?ok:g.key,hi=Math.max(+g.my,+g.their),lo=Math.min(+g.my,+g.their);
+      out.push(`${pre}${pre==='And'?'':','} in the ${seriesName(TEAMS[wk].league)}, the ${TEAMS[wk].name} beat the ${TEAMS[lk].name} ${hi} to ${lo}${ex}.`,`That's a point for ${OWNER[wk]}.`);
+      const s=seriesLine(TEAMS[wk].league);if(s)out.push(s)}
+    else{const T=TEAMS[g.key].name,c=pre==='And'?' ':', ';out.push(won(g)?`${pre}${c}the ${T} beat the ${g.opp.name} ${g.my} to ${g.their}${ex}.`:`${pre}${c}the ${T} lost to the ${g.opp.name} ${g.their} to ${g.my}${ex}.`)}lastPre=p0}
+  for(const e of all.filter(e=>e.g.state==="in")){const g=e.g,T=TEAMS[g.key],a=+g.my||0,b=+g.their||0,o=g.opp.name,w=liveWhen(g.detail,T.league);
+    out.push(`Right now${g.rival?`, in the ${seriesName(T.league)}`:""}, the ${T.name} ${a>b?`lead the ${o} ${a} to ${b}`:a<b?`trail the ${o} ${b} to ${a}`:`are tied with the ${o}, ${a} to ${a}`}${w}.`)}
+  const today=all.filter(e=>e.g.state==="pre"&&!e.g.ppd&&daysTo(e.g.date)===0&&e.g.date>now);
+  for(const e of today){const g=e.g,{home,away}=sides(g),tv=tvSay(g),at=`${dayPart(g.date)} at ${sayTime(g.date)}`;
+    if(g.rival&&home&&away)out.push(`${at}, it's the ${seriesName(TEAMS[g.key].league)}: the ${TEAMS[away].name} visit the ${TEAMS[home].name}${tv}.`);
+    else out.push(`${at}, the ${TEAMS[g.key].name} ${g.home?"host":"visit"} the ${g.opp.name}${tv}.`)}
+  if(!today.length){out.push(all.some(e=>e.g.state==="in")?"That's the only game today.":"There are no games today.");const seen=new Set();
+    for(const k of["nyr","nyi","nyy","nym"]){if(SET.hide[k])continue;const{next}=nextOf(k);if(!next||seen.has(next.id))continue;const n=daysTo(next.date);if(n<1||n>7)continue;seen.add(next.id);
+      const dw=n===1?"tomorrow":"on "+next.date.toLocaleDateString([],{weekday:"long"}),{home,away}=sides(next);
+      out.push(next.rival&&home&&away?`The ${TEAMS[away].name} visit the ${TEAMS[home].name} ${dw} at ${sayTime(next.date)}. That's the ${seriesName(TEAMS[k].league)}.`
+        :`The ${TEAMS[k].name} ${next.home?"host":"visit"} the ${next.opp.name} ${dw} at ${sayTime(next.date)}.`)}}
+  const mlb=["nyy","nym"].filter(k=>!SET.hide[k]);
+  if(mlb.length){const ds=mlb.map(k=>nextOf(k).next).filter(Boolean).map(g=>g.date),od=ds.length?new Date(Math.min(...ds)):new Date(CONFIG.openingDay+"T12:00"),n=daysTo(od);
+    if(n>30)out.push(`And it's ${n} days until Opening Day.`)}
+  try{const yd=DLY().days[ymd(new Date(Date.now()-864e5))];if(yd&&Object.keys(yd.w||{}).length){const{r,n}=dayScore(yd);
+    if(n[0]+n[1])out.push(r[0]===r[1]?`Yesterday's Call it game ended in a tie, ${r[0]} to ${r[1]}.`:`${P[r[0]>r[1]?0:1].name} won yesterday's Call it game, ${Math.max(...r)} to ${Math.min(...r)}.`)}}catch(e){}
+  if(SET.brag){const ns=noteState(),n=ns&&getNote(ns);if(n&&Date.now()-n.at<30*36e5){const t=n.text.trim();out.push(`${P[ns.w].name} left ${P[ns.l].name} a note: ${t}${/[.!?]$/.test(t)?"":"."}`)}}
+  out.push(today.length||all.some(e=>e.g.state==="in")?"Enjoy the games!":"Have a great day!");
+  return out}
+const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
+function pickVoice(){const vs=enVoices();if(!vs.length)return null;if(SET.voice){const f=vs.find(v=>v.name===SET.voice);if(f)return f}
+  const us=vs.filter(v=>/en[-_]US/i.test(v.lang)),pool=us.length?us:vs;
+  return pool.find(v=>/premium|enhanced/i.test(v.name))||pool.find(v=>/samantha/i.test(v.name))||pool.find(v=>v.default)||pool[0]}
+function renderRcb(){const b=$("#rcb");if(!b)return;b.hidden=!(SET.recap&&canSpeak());b.setAttribute("aria-pressed",!!S.speaking);
+  b.querySelector("path").setAttribute("d",S.speaking?"M7 7h10v10H7z":"M8 5.5v13l11-6.5z");b.querySelector("span").textContent=S.speaking?"Stop recap":new Date().getHours()<12?"Morning recap":"Today's recap"}
+function renderRecap(){const el=$("#rcp");if(!S.speaking){el.hidden=true;return}el.hidden=false;
+  setHTML(el,`<small>${new Date().getHours()<12?"Morning recap":"Today's recap"} · ${S.rcI+1} of ${S.rcLines.length}</small><p>${esc(S.rcLines[S.rcI]||"")}</p><button class="btn" id="rcStop">Stop</button>`)}
+function stopRecap(){if(!S.speaking)return;S.speaking=false;try{speechSynthesis.cancel()}catch(e){}renderRecap();renderRcb()}
+function playRecap(){if(!canSpeak())return;if(S.speaking)return stopRecap();const ss=speechSynthesis,lines=recapLines(),v=pickVoice(),run=(S.rcRun||0)+1;
+  S.rcRun=run;S.speaking=true;S.rcLines=lines;S.rcI=0;ss.cancel();renderRecap();renderRcb();lastTouch=Date.now();
+  lines.forEach((t,i)=>{const u=new SpeechSynthesisUtterance(t);if(v){u.voice=v;u.lang=v.lang}else u.lang="en-US";u.rate=+SET.recapRate||1;
+    u.onstart=()=>{if(S.rcRun!==run)return;S.rcI=i;renderRecap();lastTouch=Date.now()};
+    u.onend=u.onerror=()=>{if(S.rcRun===run&&i===lines.length-1)stopRecap()};ss.speak(u)})}
+if(canSpeak())try{speechSynthesis.onvoiceschanged=()=>{if(S.view==="options"&&!$("#sets").contains(document.activeElement))renderSettings()}}catch(e){}
+$("#rcb").addEventListener("click",playRecap);
+$("#rcp").addEventListener("click",e=>{if(e.target.id==="rcStop")stopRecap()});
 const VIEWS=["home","calendar","standings","games","options"];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):"home";S.view=v;
   VIEWS.forEach(x=>$("#v-"+x).hidden=x!==v);if(v==="options")renderSettings();if(v==="games")renderGames();document.querySelectorAll("#tabs a").forEach(a=>a.classList.toggle("on",a.dataset.v===v))}
@@ -1077,7 +1155,7 @@ document.addEventListener("click",()=>{S.wasLocked=!running();unlock()},true);
 $("#snd").addEventListener("click",()=>{if(!(SET.sound&&S.wasLocked)){SET.sound=!SET.sound;saveSet();if(S.view==="options")renderSettings()}setTimeout(renderSnd,150);renderSnd()});
 $("#frame").addEventListener("click",stopFrame);
 setInterval(()=>{if(S.frame){if(soon())stopFrame();else frameTick()}
-  else if(SET.frame&&S.mode!=="loading"&&S.view!=="options"&&Date.now()-lastTouch>SET.frameAfter*6e4&&!soon()&&$("#sheet").hidden&&$("#alert").hidden)startFrame()},20000);
+  else if(SET.frame&&!S.speaking&&S.mode!=="loading"&&S.view!=="options"&&Date.now()-lastTouch>SET.frameAfter*6e4&&!soon()&&$("#sheet").hidden&&$("#alert").hidden)startFrame()},20000);
 $("#lgs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.lg=b.dataset.lg;try{localStorage.setItem("gd-lg",S.lg)}catch(x){}renderStand()});
 document.addEventListener("error",e=>{if(e.target.tagName==="IMG")e.target.remove()},true);
 $("#cal").addEventListener("click",e=>{const b=e.target.closest(".day");if(!b)return;S.sel=b.dataset.d;
