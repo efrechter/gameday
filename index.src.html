@@ -57,6 +57,12 @@ html.night #bgx>*{opacity:.5}
 html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+var GD_V="12-11c";
+function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
+window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
+setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
+</script>
 </head>
 <body>
 <div id="bgx" aria-hidden="true"></div>
@@ -181,7 +187,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules…</p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-11c)</small></p></div>
 </section>
 
 <style>
@@ -783,7 +789,7 @@ function clock(){const n=new Date(),h=n.getHours(),names=CONFIG.people.map(p=>p.
   $("#greet").textContent=`${h<12?"Good morning":h<17?"Good afternoon":"Good evening"}, ${names}`;
   $("#today").textContent=n.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"});
   $("#clock").textContent=fTime(n)}
-function renderFoot(){$("#foot").textContent=(S.mode==="live"?`Updated ${fTime(S.updated)}`:S.mode==="snapshot"?"Saved schedules":"")+" · Schedules, scores and standings from ESPN"}
+function renderFoot(){$("#foot").textContent=(S.mode==="live"?`Updated ${fTime(S.updated)}`:S.mode==="snapshot"?"Saved schedules":"")+" · Schedules, scores and standings from ESPN · version "+(window.GD_V||"")}
 function render(){if(S.view==="games"&&(S.game||"pick")==="pick")renderPick();clock();renderHome();renderFilters();renderCal();renderStand();renderFoot();if(S.open)renderSheet()}
 
 /* ---------- live game block ---------- */
