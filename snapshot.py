@@ -53,7 +53,8 @@ def parse(ev, key):
             "my": score(me), "their": score(op), "state": st.get("state") or "pre",
             "detail": st.get("shortDetail") or st.get("detail") or "",
             "ppd": any(w in (st.get("name") or "") for w in ("POSTPONED", "CANCELED", "SUSPENDED")),
-            "tv": tv_of(c, me.get("homeAway")), "win": win, "rival": oab == TEAMS[key][3]}
+            "tv": tv_of(c, me.get("homeAway")), "win": win, "rival": oab == TEAMS[key][3],
+            "venue": ((c.get("venue") or {}).get("fullName")) or ""}
 
 def stat(e, *names):
     for nm in names:

@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-12a";
+var GD_V="12-12b";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -132,6 +132,11 @@ main{max-width:1240px;margin:0 auto;padding:0 20px 20px}
 .last{margin:14px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:16px;color:var(--mute)}
 .last b{font-weight:700}
 .wait{color:var(--mute);padding:30px 0}
+.ha{display:inline-block;margin-left:6px;padding:1px 9px;border-radius:999px;border:2px solid var(--ink);font:800 12px/1.4 Barlow,sans-serif;font-style:normal;letter-spacing:.06em;text-transform:uppercase;vertical-align:2px}
+.ha.hm{background:var(--ink);color:var(--bg)}
+.ha.aw{background:transparent;color:var(--ink)}
+.vn{display:block;margin-top:6px;color:var(--mute);font-size:15px}
+.lvh .ha{margin-left:auto}
 </style>
 <style>
 .hero{position:relative;color:#fff;background:#0b1630;overflow:hidden;margin-bottom:24px}
@@ -194,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-12a)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-12b)</small></p></div>
 </section>
 
 <style>
@@ -205,6 +210,11 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 .filters button{display:flex;align-items:center;gap:8px}
 .filters i{width:16px;height:16px;border-radius:50%;background:var(--c);box-shadow:0 0 0 3px var(--a)}
 .filters button[aria-pressed=false]{opacity:.45}
+.chip.aw{background:var(--pan);color:var(--c);box-shadow:inset 0 0 0 2px var(--c);border-left-color:var(--c)}
+html.night .chip.aw{background:transparent;color:#e6ecf5;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--c) 55%,#fff)}
+.key{display:flex;align-items:center;gap:8px;margin-left:auto;color:var(--mute);font-size:14px}
+.key .chip{--c:#5b6880;--a:#5b6880;font-size:13px;padding:3px 10px}
+@media(max-width:700px){.key{display:none}}
 .cw{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:20px;align-items:start}
 @media(max-width:980px){.cw{grid-template-columns:minmax(0,1fr)}}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
@@ -565,7 +575,7 @@ function parse(ev,key){
     opp:{abbr:oab,name:ot.shortDisplayName||ot.name||ot.displayName||oab,logo:(ot.logos&&ot.logos[0]&&ot.logos[0].href)||ot.logo||""},
     my:score(me),their:score(op),state:st.state||"pre",detail:st.shortDetail||st.detail||"",
     ppd:/POSTPONED|CANCELED|SUSPENDED/.test(st.name||""),tv:tvOf(c,me.homeAway),
-    win:me.winner===true?true:op.winner===true?false:null,rival:oab===TEAMS[key].rival,sit:sitOf(c.situation)}}
+    win:me.winner===true?true:op.winner===true?false:null,rival:oab===TEAMS[key].rival,sit:sitOf(c.situation),venue:(c.venue&&c.venue.fullName)||""}}
 function sitOf(si){if(!si)return null;const nm=x=>(x&&x.athlete&&x.athlete.shortName)||"";
   return{balls:si.balls||0,strikes:si.strikes||0,outs:si.outs||0,on:[!!si.onFirst,!!si.onSecond,!!si.onThird],batter:nm(si.batter),pitcher:nm(si.pitcher),last:(si.lastPlay&&si.lastPlay.text)||""}}
 function normDetail(s){
@@ -606,7 +616,7 @@ async function loadLive(){
     try{const d=await getJSON(`${API}site/v2/sports/${sp}/${lg}/scoreboard`);
       for(const ev of d.events||[])for(const k of keys){const g=parse(ev,k);if(!g)continue;
         const arr=S.games[k]||(S.games[k]=[]),i=arr.findIndex(x=>x.id===g.id);
-        if(i>=0){if(!g.tv.length)g.tv=arr[i].tv;if(!g.opp.logo)g.opp.logo=arr[i].opp.logo;arr[i]=g}else{arr.push(g);arr.sort((a,b)=>a.date-b.date)}}
+        if(i>=0){if(!g.tv.length)g.tv=arr[i].tv;if(!g.venue)g.venue=arr[i].venue;if(!g.opp.logo)g.opp.logo=arr[i].opp.logo;arr[i]=g}else{arr.push(g);arr.sort((a,b)=>a.date-b.date)}}
     }catch(e){}}
   const live=new Map();for(const k in TEAMS)for(const g of S.games[k]||[])if(g.state==="in")live.set(g.id,g);
   await Promise.all([...live.values()].map(getDetail));
@@ -651,6 +661,8 @@ const LOGOS=(SNAP&&SNAP.logos)||{};
 const L=(lg,ab,url)=>LOGOS[lg+":"+ab]||url||"";
 const teamLogo=k=>L(TEAMS[k].league,TEAMS[k].abbr,(S.meta[k]&&S.meta[k].logo)||`https://a.espncdn.com/i/teamlogos/${TEAMS[k].league}/500/${k}.png`);
 const logoH=(src,ab,xl)=>`<span class="lg${xl?" xl":""}"><b>${esc(ab)}</b>${src?`<img src="${esc(src)}" alt="">`:""}</span>`;
+const haH=g=>`<i class="ha ${g.home?"hm":"aw"}">${g.home?"Home":"Away"}</i>`;
+const vnH=g=>g.venue?`<span class="vn">${esc(g.venue)}</span>`:"";
 const won=g=>g.win!=null?g.win:(+g.my>+g.their);
 const vs=g=>`${g.home?"vs":"at"} ${esc(g.opp.name)}`;
 const tvH=g=>g.tv&&g.tv.length?`<span class="tv">Watch on <b>${esc(g.tv.join(" · "))}</b></span>`:"";
@@ -671,9 +683,9 @@ function teamCard(k){
   const recent=last&&!live&&Date.now()-last.date<14*36e5;
   if(live)body=liveBlock(live);
   else if(recent){gid=last.id;body=`<div class="fin"><small>Final${daysTo(last.date)<0?" · last night":""}</small><span class="${won(last)?"w":"l"}">${won(last)?"Win":"Loss"} ${esc(last.my)}–${esc(last.their)}</span> <em>${vs(last)}</em></div>${next?`<p class="last">Next: ${vs(next)} · ${esc(when(next.date))}</p>`:""}`}
-  else if(next&&daysTo(next.date)>30)body=`<div class="cdn"><div><small>${t.league==="mlb"?"Opening Day":"Season opener"}</small><b>${vs(next)}</b><p>${esc(fDay(next.date))} · ${esc(fTime(next.date))}</p></div><div class="tk"><small>Countdown</small><b>${daysTo(next.date)}</b><span>days to go</span></div></div>`;
+  else if(next&&daysTo(next.date)>30)body=`<div class="cdn"><div><small>${t.league==="mlb"?"Opening Day":"Season opener"} ${haH(next)}</small><b>${vs(next)}</b><p>${esc(fDay(next.date))} · ${esc(fTime(next.date))}${next.venue?" · "+esc(next.venue):""}</p></div><div class="tk"><small>Countdown</small><b>${daysTo(next.date)}</b><span>days to go</span></div></div>`;
   else if(next){const n=daysTo(next.date),tp=tParts(next.date);
-    body=`<div class="nxg"><div class="op"><small>Next game${next.rival?" · <i>House divided</i>":""}</small><div class="opr">${logoH(L(t.league,next.opp.abbr,next.opp.logo),next.opp.abbr)}<b>${vs(next)}</b></div>${tvH(next)}</div><div class="tk${n===0?" now":""}"><small>${esc(dayLbl(next.date))}</small><b>${esc(tp[0])}</b><span>${esc(tp[1])}</span></div></div>`}
+    body=`<div class="nxg"><div class="op"><small>Next game ${haH(next)}${next.rival?" · <i>House divided</i>":""}</small><div class="opr">${logoH(L(t.league,next.opp.abbr,next.opp.logo),next.opp.abbr)}<b>${vs(next)}</b></div>${vnH(next)}${tvH(next)}</div><div class="tk${n===0?" now":""}"><small>${esc(dayLbl(next.date))}</small><b>${esc(tp[0])}</b><span>${esc(tp[1])}</span></div></div>`}
   else if(t.league==="mlb"&&new Date(CONFIG.openingDay+"T12:00")>new Date())
     body=`<div class="cdn"><div><small>Opening Day</small><b>Baseball is back</b></div><div class="tk"><small>Countdown</small><b>${daysTo(new Date(CONFIG.openingDay+"T12:00"))}</b><span>days to go</span></div></div>`;
   else body=`<span class="k">No upcoming games scheduled</span>`;
@@ -752,9 +764,9 @@ function renderHome(){
 /* ---------- calendar ---------- */
 function chip(e){const g=e.g,t=TEAMS[g.key];
   if(e.keys.length>1){const{home,away}=sides(g);return`<span class="chip rv" style="--c:${TEAMS[away].c1};--a:${TEAMS[home].c1}">${TEAMS[away].abbr} @ ${TEAMS[home].abbr}</span>`}
-  return`<span class="chip" style="--c:${t.c1};--a:${t.c2}"><b>${t.abbr}</b> ${g.home?"vs":"@"} ${esc(g.opp.abbr)}</span>`}
+  return`<span class="chip${g.home?"":" aw"}" style="--c:${t.c1};--a:${t.c2}"><b>${t.abbr}</b> ${g.home?"vs":"@"} ${esc(g.opp.abbr)}</span>`}
 function renderFilters(){
-  setHTML($("#filters"),Object.keys(TEAMS).map(k=>`<button data-k="${k}" aria-pressed="${!!S.show[k]}" style="--c:${TEAMS[k].c1};--a:${TEAMS[k].c2}"><i></i>${esc(OWNER[k])}'s ${TEAMS[k].name}</button>`).join(""))}
+  setHTML($("#filters"),Object.keys(TEAMS).map(k=>`<button data-k="${k}" aria-pressed="${!!S.show[k]}" style="--c:${TEAMS[k].c1};--a:${TEAMS[k].c2}"><i></i>${esc(OWNER[k])}'s ${TEAMS[k].name}</button>`).join("")+`<span class="key"><span class="chip">Home</span><span class="chip aw">Away</span></span>`)}
 function renderCal(){
   if(!S.month)S.month=day0(new Date());if(!S.sel)S.sel=dk(new Date());
   const y=S.month.getFullYear(),mo=S.month.getMonth(),fd=new Date(y,mo,1).getDay(),len=new Date(y,mo+1,0).getDate(),n=Math.ceil((fd+len)/7)*7,td=dk(new Date());
@@ -772,7 +784,7 @@ function gameRow(e){const g=e.g,t=TEAMS[g.key];let title,st;
   else if(g.ppd)st=esc(g.detail||"Postponed");
   else st=esc(fTime(g.date))+(g.tv.length?` · ${esc(g.tv.join(" · "))}`:"");
   const who=[...new Set(e.keys.map(k=>OWNER[k]))].join(" vs ");
-  return`<div class="gr" data-gid="${esc(g.id)}" data-k="${g.key}" role="button" tabindex="0">${logoH(teamLogo(g.key),t.abbr)}<div><b>${title}</b><span>${st}</span><small>${esc(who)}${g.rival?" · House divided":""}</small></div></div>`}
+  return`<div class="gr" data-gid="${esc(g.id)}" data-k="${g.key}" role="button" tabindex="0">${logoH(teamLogo(g.key),t.abbr)}<div><b>${title} ${e.keys.length>1?"":haH(g)}</b><span>${st}</span><small>${esc(who)}${g.rival?" · House divided":""}${g.venue?" · "+esc(g.venue):""}</small></div></div>`}
 function renderDay(){const[y,m,d]=S.sel.split("-").map(Number),dt=new Date(y,m-1,d),l=(S.by||{})[S.sel]||[];
   setHTML($("#dayview"),`<h3>${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</h3>${l.length?l.map(gameRow).join(""):`<p class="mute">No games for these teams.</p>`}`)}
 
@@ -813,7 +825,7 @@ function liveBlock(g){const t=TEAMS[g.key],d=S.det[g.id]||{},b=d.box||{};let x="
     if(lg)x+=`<span class="play">Last goal: <b>${esc(lg.abbr)}</b> ${esc(lg.text.replace(/, assists:.*$/,""))} · ${esc(lg.per)} ${esc(lg.clock)}</span>`}
   else if(g.sit)x=sitH(g.sit);
   if(!SET.liveDetail)x="";
-  return`<div class="lvh"><span class="pill red">Live</span><b>${esc(g.detail)}</b></div>${sidesOf(g).map(r=>`<div class="lr">${logoH(r.logo,r.abbr)}<span>${esc(r.name)}</span><b class="n">${esc(r.score??0)}</b></div>`).join("")}${x?`<div class="lx">${x}</div>`:""}${tvH(g)}`}
+  return`<div class="lvh"><span class="pill red">Live</span><b>${esc(g.detail)}</b>${haH(g)}</div>${sidesOf(g).map(r=>`<div class="lr">${logoH(r.logo,r.abbr)}<span>${esc(r.name)}</span><b class="n">${esc(r.score??0)}</b></div>`).join("")}${x?`<div class="lx">${x}</div>`:""}${tvH(g)}`}
 
 /* ---------- game details sheet ---------- */
 const findGame=(id,k)=>(S.games[k]||[]).find(g=>g.id===id);

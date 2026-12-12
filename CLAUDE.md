@@ -48,6 +48,7 @@ The iPad picks up a new version on next open, or at the latest at the app's own 
 ## Features (all in index.src.html)
 
 - **Home:** greeting + clock header; house-divided banner (next Rangers–Islanders / Yankees–Mets game) with the **bragging-rights** Troy-vs-Donna season tally; two columns (Troy / Donna) of team cards: next game with a "ticket" time box, TV channel, last result, record, Opening Day countdown in the off-season.
+- **Home/Away:** every game carries `venue` (arena name). Cards and the day list show a HOME (filled) / AWAY (outlined) badge (`haH`) plus the arena; calendar chips are solid for home, outlined for away, with a key next to the filters.
 - **Live game mode:** card becomes a mini scoreboard (period/clock, shots, last goal; baseball count, outs, runners diamond, batter/pitcher). Polls every 30 s during games.
 - **Score alerts:** full-screen celebration in team colors when one of their teams scores; synthesized goal horn / crowd sound (Web Audio, needs one tap per page load on iPad — the yellow "Tap to turn on sound" button).
 - **Game details sheet:** tap any game. Line score, team stats, scoring summary, standouts; for upcoming games win chances, last 5, missing players, team leaders, tickets.
