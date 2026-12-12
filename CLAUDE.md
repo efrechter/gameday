@@ -68,6 +68,18 @@ Keep existing localStorage keys/shape when changing things so the parents' saved
 - Plain dark mode for the whole app was disliked; dark only at night.
 - Target device: probably a refurbished iPad 7th gen (iPadOS 18, A10 chip, 10.2") — keep animations and effects light. Must work on iPadOS 17+ Safari.
 
+## Compatibility rules (learned the hard way)
+
+- The main script must stay wrapped in `(function(){ ... })();`, **not** a bare `{ ... }` block. Older iPad Safari
+  could not see `const CONFIG` from functions declared inside a bare block ("Can't find variable: CONFIG").
+- Bump `GD_V` (early `<script>` in `<head>`) and the "(version …)" text in the loading message on every deploy.
+  The version shows on the loading message and in the footer, and a startup error is printed on screen,
+  so the owner can report exactly what the iPad shows.
+- Startup shows the embedded snapshot immediately, then swaps in live data; every ESPN request times out after 12 s.
+- Give newer CSS (e.g. `color-mix`) a plain fallback declaration before it.
+- GitHub Pages lets devices cache the page for 10 minutes; add `?v=N` to the URL to force a fresh copy.
+- Live URL: https://efrechter.github.io/gameday/ (repo efrechter/gameday).
+
 ## Testing tips
 
 - ESPN blocks requests whose user agent says "HeadlessChrome". When testing live data with Playwright, launch with `channel="chromium"` (full browser) and an iPad user agent, and serve the folder over `python3 -m http.server`.
