@@ -1,0 +1,79 @@
+# Game Day — family sports hub for Troy & Donna
+
+A Christmas gift: a single-page web app that runs full screen on an iPad (added to the
+home screen from Safari) and shows schedules, live scores and standings for four teams.
+
+- **Troy:** Yankees (MLB) and Rangers (NHL)
+- **Donna:** Mets (MLB) and Islanders (NHL)
+
+The person working on this does not review code. Build, test and push changes yourself,
+then explain the result in plain words.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.src.html` | **The source. Edit this one.** All HTML, CSS and JS in one file. Contains the placeholder `/*SNAPSHOT*/null`. |
+| `snapshot.py` | Build script. Fetches today's data from ESPN, embeds it plus all team logos into the source, writes `index.html`. |
+| `index.html` | **The built app that gets deployed.** Never edit by hand; regenerate it. |
+| `icon.png` | Home-screen icon (512×512). |
+
+## Build
+
+```
+pip install pillow          # first time only
+python3 snapshot.py index.src.html index.html
+```
+
+The script prints game counts per team, the standings it found, and the file size (~740 KB).
+The embedded snapshot is only a fallback (offline, or where fetch is blocked). When online,
+the app always loads fresh data itself.
+
+## Deploy
+
+GitHub Pages from the `main` branch, root folder. Commit and push `index.html` and
+`icon.png` (keep `index.src.html`, `snapshot.py` and this file in the repo too).
+The iPad picks up a new version on next open, or at the latest at the app's own 4 AM reload.
+
+## Data (all free, no keys; ESPN's public site API, CORS-enabled)
+
+- Team schedule: `site.api.espn.com/apis/site/v2/sports/{hockey|baseball}/{nhl|mlb}/teams/{nyr|nyi|nyy|nym}/schedule?season=Y&seasontype=2|3`
+  - NHL season year = the year it ends (Dec 2026 → 2027). In Nov–Mar the MLB code fetches both last and next season.
+- Live: `.../{sport}/{league}/scoreboard` (optionally `?dates=YYYYMMDD`)
+- Game details (box score, scoring plays, injuries, odds/predictor, last 5, leaders, Vivid Seats tickets): `.../{sport}/{league}/summary?event=ID`
+- Standings: `site.api.espn.com/apis/v2/sports/{sport}/{league}/standings?level=3` (walk `children` to find the smallest group containing the team)
+- Logos are embedded as small WebP data URIs (`SNAP.logos`, keyed `nhl:NYR` etc.) so they work offline and in previews.
+- Optional SeatGeek prices: user pastes a SeatGeek Client ID in Settings (`api.seatgeek.com/2/events`). StubHub, TickPick and Gametime have no public price access; the app only links to their search pages.
+
+## Features (all in index.src.html)
+
+- **Home:** greeting + clock header; house-divided banner (next Rangers–Islanders / Yankees–Mets game) with the **bragging-rights** Troy-vs-Donna season tally; two columns (Troy / Donna) of team cards: next game with a "ticket" time box, TV channel, last result, record, Opening Day countdown in the off-season.
+- **Live game mode:** card becomes a mini scoreboard (period/clock, shots, last goal; baseball count, outs, runners diamond, batter/pitcher). Polls every 30 s during games.
+- **Score alerts:** full-screen celebration in team colors when one of their teams scores; synthesized goal horn / crowd sound (Web Audio, needs one tap per page load on iPad — the yellow "Tap to turn on sound" button).
+- **Game details sheet:** tap any game. Line score, team stats, scoring summary, standouts; for upcoming games win chances, last 5, missing players, team leaders, tickets.
+- **Winner's note:** after a crosstown game the winner can leave a sticky note on the loser's side until the next crosstown game starts (`gd-note`).
+- **Calendar** (month grid, team filters), **Standings** (NHL / MLB toggle).
+- **Games tab:** "Call it" = daily pick'em on every NHL/MLB game today, who gets more right wins the day, all-time days won (`gd-daily`); "Shootout" = two-player Rangers vs Islanders penalty shootout (`gd-shoot`).
+- **Photo frame:** after N idle minutes (no game on/soon) a full-screen slideshow of family photos + team slides, clock and next game.
+- **Night mode:** dark palette between set hours. **Themed background:** ice rink Oct–Mar, ballpark Apr–Sep.
+- **Settings tab** (hash `#options` — `#settings` is reserved by claude.ai): names, message, photos (stored in IndexedDB `gameday`), feature switches, frame timing, appearance, background, SeatGeek key, hide teams. Stored in `gd-settings`.
+
+Keep existing localStorage keys/shape when changing things so the parents' saved data survives updates:
+`gd-settings`, `gd-show`, `gd-lg`, `gd-note`, `gd-daily`, `gd-shoot`, `gd-sound` (legacy).
+
+## Design decisions the owner made
+
+- Current look: navy header band with blue/orange "stadium lights" glow, Barlow Condensed + Barlow fonts, team-color card headers with faded logo watermarks, white cards on a light background (rink/ballpark texture).
+- A "warm and personal" redesign (cream background, Plus Jakarta Sans, photo hero) was tried and **rejected** — don't go back to that direction.
+- Plain dark mode for the whole app was disliked; dark only at night.
+- Target device: probably a refurbished iPad 7th gen (iPadOS 18, A10 chip, 10.2") — keep animations and effects light. Must work on iPadOS 17+ Safari.
+
+## Testing tips
+
+- ESPN blocks requests whose user agent says "HeadlessChrome". When testing live data with Playwright, launch with `channel="chromium"` (full browser) and an iPad user agent, and serve the folder over `python3 -m http.server`.
+- To test the fallback path, block `site.api.espn.com` requests; the app should show the embedded snapshot.
+- Check iPad landscape (1180×820) and portrait (820×1180) screenshots before pushing.
+
+## Ideas not built yet
+
+Christmas-morning reveal animation with a personal message; morning recap read aloud (speechSynthesis); recorded voice clips as celebration sounds; syncing picks/notes between devices (needs a small shared database); ESPN-style score ticker; "smooth mode" for older iPads.
