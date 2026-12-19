@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-12c";
+var GD_V="12-18a";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-12c)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-18a)</small></p></div>
 </section>
 
 <style>
@@ -230,9 +230,16 @@ html.night .chip.aw{background:transparent;color:#e6ecf5;box-shadow:inset 0 0 0 
 .dv{background:var(--soft);border-radius:16px;padding:16px 18px}
 .dv h3{font-size:28px;margin-bottom:6px}
 .gr{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
-.gr b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif}
-.gr span{display:block;font-size:16px}
-.gr small{display:block;color:var(--mute);font-size:14px}
+.gr div>b{display:block;font:700 22px/1.15 "Barlow Condensed",sans-serif}
+.gr div>span{display:block;font-size:16px;margin:2px 0}
+.gr div>small{display:block;color:var(--mute);font-size:14px}
+.gr div>small .ha{margin:0 6px 0 0}
+.gr.lvr{border-left:4px solid var(--red);padding-left:10px;margin-left:-14px}
+.gr .pill{font-size:12px;padding:2px 8px;margin-right:6px;vertical-align:2px}
+.gr .lsc{font:800 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.gr div>.lclk{color:var(--hot);font-weight:600;font-size:15px}
+.pkh i{white-space:nowrap}
+.chip.lv::before{content:"";display:inline-block;width:7px;height:7px;margin-right:4px;border-radius:50%;background:#ff3b4e;box-shadow:0 0 0 2px #fff;vertical-align:1px}
 </style>
 <section id="v-calendar" hidden>
   <div class="calbar"><h2 id="mon"></h2><button id="prev" aria-label="Previous month">‹</button><button id="tod">Today</button><button id="next" aria-label="Next month">›</button></div>
@@ -674,6 +681,11 @@ const LOGOS=(SNAP&&SNAP.logos)||{};
 const L=(lg,ab,url)=>LOGOS[lg+":"+ab]||url||"";
 const teamLogo=k=>L(TEAMS[k].league,TEAMS[k].abbr,(S.meta[k]&&S.meta[k].logo)||`https://a.espncdn.com/i/teamlogos/${TEAMS[k].league}/500/${k}.png`);
 const logoH=(src,ab,xl)=>`<span class="lg${xl?" xl":""}"><b>${esc(ab)}</b>${src?`<img src="${esc(src)}" alt="">`:""}</span>`;
+function liveTxt(d,lg,short){d=String(d||"");let m;
+  if(lg==="nhl"){if(m=d.match(/^(\d+:\d+)\s*-\s*(\S+)/))return short?`${m[2]} · ${m[1]}`:`${m[2]==="OT"?"Overtime":m[2]+" period"} · ${m[1]} left`;
+    if(m=d.match(/^End of (\S+)/))return m[1]==="OT"?"End of overtime":`End of ${m[1]} period`}
+  return d}
+const lt=g=>liveTxt(g.detail,TEAMS[g.key].league);
 const haH=g=>`<i class="ha ${g.home?"hm":"aw"}">${g.home?"Home":"Away"}</i>`;
 const vnH=g=>g.venue?`<span class="vn">${esc(g.venue)}</span>`:"";
 const won=g=>g.win!=null?g.win:(+g.my>+g.their);
@@ -719,7 +731,7 @@ function renderRival(){
   setHTML($("#rival"),`<div class="rb" style="--a:${A.c1};--b:${H.c1};--a2:${A.c2};--b2:${H.c2}">
     <div class="rk">House divided · ${name}</div>
     <div class="vs3" data-gid="${esc(g.id)}" data-k="${g.key}" role="button" tabindex="0"><div class="sd">${logoH(teamLogo(away),A.abbr,1)}<b>${A.name}</b><small>${esc(OWNER[away])}'s team</small>${live?`<em>${esc(as??0)}</em>`:""}</div>
-      <div class="vsd${live?" lv":""}">${live?"Live · "+esc(g.detail):"VS"}</div>
+      <div class="vsd${live?" lv":""}">${live?"Live · "+esc(lt(g)):"VS"}</div>
       <div class="sd">${logoH(teamLogo(home),H.abbr,1)}<b>${H.name}</b><small>${esc(OWNER[home])}'s team</small>${live?`<em>${esc(hs??0)}</em>`:""}</div></div>
     <div class="rw">${live?"":`${esc(when(g.date))} · <span class="cd">${until(g.date)}</span>`}${g.tv.length?`${live?"":" · "}${esc(g.tv.join(" · "))}`:""}</div>${B}</div>`)}
 
@@ -776,8 +788,8 @@ function renderHome(){
 
 /* ---------- calendar ---------- */
 function chip(e){const g=e.g,t=TEAMS[g.key];
-  if(e.keys.length>1){const{home,away}=sides(g);return`<span class="chip rv" style="--c:${TEAMS[away].c1};--a:${TEAMS[home].c1}">${TEAMS[away].abbr} @ ${TEAMS[home].abbr}</span>`}
-  return`<span class="chip${g.home?"":" aw"}" style="--c:${t.c1};--a:${t.c2}"><b>${t.abbr}</b> ${g.home?"vs":"@"} ${esc(g.opp.abbr)}</span>`}
+  if(e.keys.length>1){const{home,away}=sides(g);return`<span class="chip rv${g.state==="in"?" lv":""}" style="--c:${TEAMS[away].c1};--a:${TEAMS[home].c1}">${TEAMS[away].abbr} @ ${TEAMS[home].abbr}</span>`}
+  return`<span class="chip${g.home?"":" aw"}${g.state==="in"?" lv":""}" style="--c:${t.c1};--a:${t.c2}"><b>${t.abbr}</b> ${g.home?"vs":"@"} ${esc(g.opp.abbr)}</span>`}
 function renderFilters(){
   setHTML($("#filters"),Object.keys(TEAMS).map(k=>`<button data-k="${k}" aria-pressed="${!!S.show[k]}" style="--c:${TEAMS[k].c1};--a:${TEAMS[k].c2}"><i></i>${esc(OWNER[k])}'s ${TEAMS[k].name}</button>`).join("")+`<span class="key"><span class="chip">Home</span><span class="chip aw">Away</span></span>`)}
 function renderCal(){
@@ -792,12 +804,12 @@ function renderCal(){
   setHTML($("#cal"),h);renderDay()}
 function gameRow(e){const g=e.g,t=TEAMS[g.key];let title,st;
   if(e.keys.length>1){const{home,away}=sides(g);title=`${TEAMS[away].name} at ${TEAMS[home].name}`}else title=`${t.name} ${vs(g)}`;
-  if(g.state==="in")st=`<span class="pill red">Live · ${esc(g.detail)}</span> ${scoreTxt(g)}`;
+  if(g.state==="in")st=`<span class="pill red">Live</span><strong class="lsc">${scoreTxt(g)}</strong></span><span class="lclk">${esc(lt(g))}`;
   else if(g.state==="post"&&g.my!=null)st=`${e.keys.length>1?scoreTxt(g):resH(g)} · Final`;
   else if(g.ppd)st=esc(g.detail||"Postponed");
   else st=esc(fTime(g.date))+(g.tv.length?` · ${esc(g.tv.join(" · "))}`:"");
   const who=[...new Set(e.keys.map(k=>OWNER[k]))].join(" vs ");
-  return`<div class="gr" data-gid="${esc(g.id)}" data-k="${g.key}" role="button" tabindex="0">${logoH(teamLogo(g.key),t.abbr)}<div><b>${title} ${e.keys.length>1?"":haH(g)}</b><span>${st}</span><small>${esc(who)}${g.rival?" · House divided":""}${g.venue?" · "+esc(g.venue):""}</small></div></div>`}
+  return`<div class="gr${g.state==="in"?" lvr":""}" data-gid="${esc(g.id)}" data-k="${g.key}" role="button" tabindex="0">${logoH(teamLogo(g.key),t.abbr)}<div><b>${title}</b><span>${st}</span><small>${e.keys.length>1?"":haH(g)}${esc(who)}${g.rival?" · House divided":""}${g.venue?" · "+esc(g.venue):""}</small></div></div>`}
 function renderDay(){const[y,m,d]=S.sel.split("-").map(Number),dt=new Date(y,m-1,d),l=(S.by||{})[S.sel]||[];
   setHTML($("#dayview"),`<h3>${esc(dt.toLocaleDateString([],{weekday:"long",month:"long",day:"numeric"}))}</h3>${l.length?l.map(gameRow).join(""):`<p class="mute">No games for these teams.</p>`}`)}
 
@@ -858,7 +870,7 @@ function liveBlock(g){const t=TEAMS[g.key],d=S.det[g.id]||{},b=d.box||{};let x="
     if(lg)x+=`<span class="play">Last goal: <b>${esc(lg.abbr)}</b> ${esc(lg.text.replace(/, assists:.*$/,""))} · ${esc(lg.per)} ${esc(lg.clock)}</span>`}
   else if(g.sit)x=sitH(g.sit);
   if(!SET.liveDetail)x="";
-  return`<div class="lvh"><span class="pill red">Live</span><b>${esc(g.detail)}</b>${haH(g)}</div>${sidesOf(g).map(r=>`<div class="lr">${logoH(r.logo,r.abbr)}<span>${esc(r.name)}</span><b class="n">${esc(r.score??0)}</b></div>`).join("")}${x?`<div class="lx">${x}</div>`:""}${tvH(g)}`}
+  return`<div class="lvh"><span class="pill red">Live</span><b>${esc(lt(g))}</b>${haH(g)}</div>${sidesOf(g).map(r=>`<div class="lr">${logoH(r.logo,r.abbr)}<span>${esc(r.name)}</span><b class="n">${esc(r.score??0)}</b></div>`).join("")}${x?`<div class="lx">${x}</div>`:""}${tvH(g)}`}
 
 /* ---------- game details sheet ---------- */
 const findGame=(id,k)=>(S.games[k]||[]).find(g=>g.id===id);
@@ -870,7 +882,7 @@ function renderSheet(){const{id,k}=S.open,g=findGame(id,k);if(!g)return;const t=
   const rec=ab=>{const x=d&&d.teams.find(z=>z.abbr===ab);return x&&x.record?x.record:""};
   const side=r=>`<div class="mt">${logoH(r.logo,r.abbr,1)}<b>${esc(r.name)}</b><small>${r.own?esc(r.own)+"'s team":esc(rec(r.abbr))}</small></div>`;
   const mid=g.state==="pre"?`<div class="ms pre">${esc(fTime(g.date))}<small>${esc(fDay(g.date))}</small></div>`
-    :`<div class="ms">${esc(A.score??0)} – ${esc(H.score??0)}<small>${g.state==="in"?`<span class="pill red">Live</span> ${esc(g.detail)}`:esc(g.detail||"Final")}</small></div>`;
+    :`<div class="ms">${esc(A.score??0)} – ${esc(H.score??0)}<small>${g.state==="in"?`<span class="pill red">Live</span> ${esc(lt(g))}`:esc(g.detail||"Final")}</small></div>`;
   const info=[d&&d.venue,g.tv.length&&g.state!=="post"?"TV: "+g.tv.join(" · "):"",d&&d.series].filter(Boolean).map(esc).join(" · ");
   let h=`<div class="mh">${side(A)}${mid}${side(H)}</div>${info?`<p class="mi">${info}</p>`:""}`;
   if(g.state==="in"&&!hk&&g.sit)h+=`<div class="lx" style="justify-content:center">${sitH(g.sit)}</div>`;
@@ -980,7 +992,7 @@ function renderPick(){const P=CONFIG.people,day=S.todayDay||ymd(new Date()),game
   const ours=ab=>{const k=Object.keys(TEAMS).find(k=>TEAMS[k].abbr===ab);return k?`${esc(OWNER[k])}'s team`:""};
   const card=g=>{const A={...g.away,logo:L(g.lg,g.away.abbr,"")},H={...g.home,logo:L(g.lg,g.home.abbr,"")},lock=g.state!=="pre"||g.date<=now||g.ppd,mine=D.p[g.id]||{},w=g.state==="post"?gWin(g):null;
     const tag=[ours(A.abbr),ours(H.abbr)].filter(Boolean).join(" · ");
-    const when2=g.ppd?esc(g.detail||"Postponed"):g.state==="post"?`Final · <b>${esc(A.abbr)} ${esc(A.score)} – ${esc(H.score)} ${esc(H.abbr)}</b>`:g.state==="in"?`<span class="pill red">Live</span> ${esc(g.detail)} · <b>${esc(A.abbr)} ${esc(A.score??0)} – ${esc(H.score??0)} ${esc(H.abbr)}</b>`:esc(fTime(g.date));
+    const when2=g.ppd?esc(g.detail||"Postponed"):g.state==="post"?`Final · <b>${esc(A.abbr)} ${esc(A.score)} – ${esc(H.score)} ${esc(H.abbr)}</b>`:g.state==="in"?`<span class="pill red">Live</span> ${esc(liveTxt(g.detail,g.lg,1))} · <b>${esc(A.abbr)} ${esc(A.score??0)} – ${esc(H.score??0)} ${esc(H.abbr)}</b>`:esc(fTime(g.date));
     return`<div class="pk"><div class="pkh"><span>${g.lg.toUpperCase()} · ${when2}</span>${tag?`<i>${tag}</i>`:""}</div>
       <div class="pkm">${logoH(A.logo,A.abbr)}<b>${esc(A.name)}</b><em>at</em><b>${esc(H.name)}</b>${logoH(H.logo,H.abbr)}</div>
       <div class="pkp">${P.map((p,i)=>`<div class="pkw"><span>${esc(p.name)}</span>${w?`<span>${mine[i]?`Picked ${esc(mine[i])} · ${mine[i]===w?`<span class="ok">Right!</span>`:`<span class="no">Wrong</span>`}`:`<span class="mute">No pick</span>`}</span>`
