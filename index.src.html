@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-18a";
+var GD_V="12-20a";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-18a)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-20a)</small></p></div>
 </section>
 
 <style>
@@ -452,18 +452,6 @@ tr.me .rk{color:#fff}
 .br b{font:700 20px "Barlow Condensed",sans-serif;text-align:right}
 .chips{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}
 .chips i{font-style:normal;font-size:13px;font-weight:700;padding:3px 9px;border-radius:7px;border-bottom:3px solid;color:#fff}
-.tnote{position:relative;background:#fff3a8;color:#3b3100;border-radius:6px 6px 22px 6px;padding:14px 64px 16px 18px;margin:0 2px 20px;box-shadow:0 12px 26px rgba(0,0,0,.16);transform:rotate(-1.2deg)}
-.tnote::before{content:"";position:absolute;top:-9px;left:50%;width:90px;height:20px;margin-left:-45px;background:rgba(255,255,255,.55);transform:rotate(2deg)}
-.tnote small{display:block;font-size:13px;font-weight:600;opacity:.75}
-.tnote p{margin:4px 0 0;font:700 clamp(28px,3vw,34px)/1.12 Caveat,cursive;overflow-wrap:anywhere}
-.ned{position:absolute;top:10px;right:10px;min-height:36px;padding:4px 12px;border-radius:999px;border:1px solid rgba(59,49,0,.25);background:rgba(255,255,255,.5);color:#3b3100;font-size:13px;font-weight:600}
-.tprompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;background:var(--pan);border:2px dashed #e0b400;border-radius:18px;padding:12px 16px;margin:0 0 18px}
-.tprompt b{display:block;font:700 22px "Barlow Condensed",sans-serif}
-.tprompt small{color:var(--mute);font-size:14px}
-.ct{font:700 32px "Barlow Condensed",sans-serif;margin:6px 48px 6px 0}
-#noteTxt{display:block;width:100%;min-height:110px;font:700 30px/1.2 Caveat,cursive;padding:12px 14px;border-radius:12px;border:1px solid #e6d77a;background:#fffbe0;color:#3b3100;resize:vertical}
-.sugs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
-.sug{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:14px}
 .wp{display:flex;gap:3px;height:46px;border-radius:12px;overflow:hidden;font:700 20px "Barlow Condensed",sans-serif;color:#fff}
 .wp span{display:flex;align-items:center;padding:0 12px;white-space:nowrap;min-width:max-content}
 .wp span:last-child{justify-content:flex-end}
@@ -548,6 +536,7 @@ const DEF={names:CONFIG.people.map(p=>p.name),message:CONFIG.message,messageFrom
   recap:true,voice:"",recapRate:1,frame:true,frameAfter:CONFIG.frameAfterMinutes||10,sgId:"",brag:true,bgx:"auto",theme:"auto",nightStart:CONFIG.nightStart,nightEnd:CONFIG.nightEnd,hide:{}};
 let SET=JSON.parse(JSON.stringify(DEF));
 try{const v=JSON.parse(localStorage.getItem("gd-settings"));if(v)SET={...SET,...v};else if(localStorage.getItem("gd-sound")==="off")SET.sound=false}catch(e){}
+try{localStorage.removeItem("gd-note")}catch(e){}
 const saveSet=()=>{try{localStorage.setItem("gd-settings",JSON.stringify(SET))}catch(e){}};
 function applyNames(){CONFIG.people.forEach((p,i)=>{p.name=(SET.names[i]||"").trim()||DEF.names[i];p.teams.forEach(k=>OWNER[k]=p.name)})}
 applyNames();
@@ -752,29 +741,6 @@ function bragH(){const T=tallies(),P=CONFIG.people,tot=[0,1].map(i=>T.reduce((a,
     <div class="bs"><span class="bp${tot[0]>tot[1]?" up":""}"><b>${esc(P[0].name)}</b><em>${tot[0]}</em></span><span class="bd">–</span><span class="bp${tot[1]>tot[0]?" up":""}"><em>${tot[1]}</em><b>${esc(P[1].name)}</b></span></div>
     ${T.filter(t=>t.list.length).map(t=>`<div class="br"><small>${t.name} · ${t.label}</small><b>${t.list.length?lead(t.w):"No games yet"}</b>
       <span class="chips">${t.list.map(({g,wk})=>{const W=TEAMS[wk],hi=Math.max(+g.my,+g.their),lo=Math.min(+g.my,+g.their);return`<i style="background:${W.c1};border-color:${W.c2}">${g.date.getMonth()+1}/${g.date.getDate()} ${W.abbr} ${hi}–${lo}</i>`}).join("")}</span></div>`).join("")}</div>`}
-function noteState(){const rs=allGames().map(e=>e.g).filter(g=>g.rival&&BYABBR[g.opp.abbr]).sort((a,b)=>a.date-b.date);
-  const last=[...rs].reverse().find(g=>g.state==="post"&&g.my!=null&&g.their!=null);if(!last)return null;
-  if(rs.some(g=>g.date>last.date&&g.state!=="pre"))return null;
-  const wk=winnerOf(last),lk=wk===last.key?BYABBR[last.opp.abbr]:last.key,hi=Math.max(+last.my,+last.their),lo=Math.min(+last.my,+last.their);
-  return{g:last,wk,lk,w:personOf(wk),l:personOf(lk),result:`${TEAMS[wk].name} ${hi}, ${TEAMS[lk].name} ${lo}`,series:TEAMS[wk].league==="nhl"?"Rangers–Islanders":"Yankees–Mets"}}
-function getNote(ns){try{const n=JSON.parse(localStorage.getItem("gd-note"));return n&&ns&&n.gid===ns.g.id?n:null}catch(e){return null}}
-function sideExtra(i){if(!SET.brag)return"";const ns=noteState();if(!ns)return"";const P=CONFIG.people,n=getNote(ns);
-  if(n&&i===ns.l)return`<div class="tnote"><small>A note from ${esc(P[ns.w].name)} · ${esc(ns.result)}</small><p>${esc(n.text)}</p><button class="ned" data-note="edit">Edit</button></div>`;
-  if(!n&&i===ns.w&&Date.now()-ns.g.date<10*864e5)return`<div class="tprompt"><span><b>The ${esc(TEAMS[ns.wk].name)} won!</b><small>${esc(ns.result)}</small></span><button class="btn dark" data-note="write">Leave ${esc(P[ns.l].name)} a note</button></div>`;
-  return""}
-function openCompose(){const ns=noteState();if(!ns)return;const P=CONFIG.people,n=getNote(ns);S.open=null;
-  $("#shc").innerHTML=`<h3 class="ct">${esc(P[ns.w].name)}, leave ${esc(P[ns.l].name)} a note</h3>
-    <p class="mi" style="text-align:left">After ${esc(ns.result)}. It stays on ${esc(P[ns.l].name)}'s side of the screen until the next ${ns.series} game starts.</p>
-    <textarea id="noteTxt" maxlength="140" placeholder="Say something gracious… or not">${esc(n?n.text:"")}</textarea>
-    <div class="sugs">${["Better luck next time!","Who's the real New York team now?","I'll be taking my victory lap.","Don't worry, there's always next game.","Say it with me: we're number one."].map(t=>`<button class="sug">${esc(t)}</button>`).join("")}</div>
-    <div class="btns"><button class="btn dark" id="notePost">Post note</button>${n?`<button class="btn warn" id="noteDel">Take it down</button>`:""}</div>`;
-  $("#sheet").hidden=false;setTimeout(()=>{const t=$("#noteTxt");if(t)t.focus()},50)}
-$("#shc").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const ns=noteState();
-  if(b.classList.contains("sug")){$("#noteTxt").value=b.textContent;return}
-  if(b.id==="notePost"&&ns){const t=$("#noteTxt").value.trim();if(!t)return $("#noteTxt").focus();
-    try{localStorage.setItem("gd-note",JSON.stringify({gid:ns.g.id,text:t.slice(0,140),at:Date.now()}))}catch(x){}closeSheet();renderHome()}
-  if(b.id==="noteDel"){try{localStorage.removeItem("gd-note")}catch(x){}closeSheet();renderHome()}});
-$("#board").addEventListener("click",e=>{const b=e.target.closest("[data-note]");if(b){e.stopPropagation();openCompose()}},true);
 function renderMsg(){
   const ph=allPhotos();
   if(!SET.message&&!ph.length)return setHTML($("#msg"),"");
@@ -784,7 +750,7 @@ function renderHome(){
   if(S.mode==="loading")return;
   renderMsg();renderRival();
   setHTML($("#board"),S.mode==="offline"?`<p class="wait">Can't reach the schedules right now. Check the Wi-Fi; this screen will try again by itself.</p>`:
-    CONFIG.people.map((p,i)=>{const ts=p.teams.filter(k=>!SET.hide[k]);return`<div class="side"><div class="who"><h2>${esc(p.name)}</h2><div class="mini">${p.teams.map(k=>logoH(teamLogo(k),TEAMS[k].abbr)).join("")}</div></div>${sideExtra(i)}${ts.sort((a,b)=>rank(a)-rank(b)).map(teamCard).join("")}</div>`}).join(""))}
+    CONFIG.people.map((p,i)=>{const ts=p.teams.filter(k=>!SET.hide[k]);return`<div class="side"><div class="who"><h2>${esc(p.name)}</h2><div class="mini">${p.teams.map(k=>logoH(teamLogo(k),TEAMS[k].abbr)).join("")}</div></div>${ts.sort((a,b)=>rank(a)-rank(b)).map(teamCard).join("")}</div>`}).join(""))}
 
 /* ---------- calendar ---------- */
 function chip(e){const g=e.g,t=TEAMS[g.key];
@@ -1075,7 +1041,7 @@ function renderSettings(){
     ${tog("sound","Alert sounds","Goal horn for hockey, crowd cheer for baseball",SET.sound)}
     ${tog("liveDetail","Live game details","Shots, last goal, count and runners on the live card",SET.liveDetail)}
     ${tog("rival","House-divided banner","Countdown to Rangers–Islanders and Yankees–Mets games",SET.rival)}
-    ${tog("brag","Bragging rights and notes","Troy vs Donna season score, and a note from the winner of each crosstown game",SET.brag)}
+    ${tog("brag","Bragging rights","Troy vs Donna season score from the crosstown games",SET.brag)}
     <div class="btns"><button class="btn" data-act="alert">Preview a score alert</button></div></div>
   <div class="grp"><h3>Read-aloud recap</h3><p>A button at the top of the screen reads last night's scores, any games on now and today's schedule out loud.</p>
     ${tog("recap","Recap button","Shows the Morning recap button next to Sound",SET.recap)}
@@ -1176,7 +1142,6 @@ function recapLines(){
     if(n>30)out.push(`And it's ${n} days until Opening Day.`)}
   try{const yd=DLY().days[ymd(new Date(Date.now()-864e5))];if(yd&&Object.keys(yd.w||{}).length){const{r,n}=dayScore(yd);
     if(n[0]+n[1])out.push(r[0]===r[1]?`Yesterday's Call it game ended in a tie, ${r[0]} to ${r[1]}.`:`${P[r[0]>r[1]?0:1].name} won yesterday's Call it game, ${Math.max(...r)} to ${Math.min(...r)}.`)}}catch(e){}
-  if(SET.brag){const ns=noteState(),n=ns&&getNote(ns);if(n&&Date.now()-n.at<30*36e5){const t=n.text.trim();out.push(`${P[ns.w].name} left ${P[ns.l].name} a note: ${t}${/[.!?]$/.test(t)?"":"."}`)}}
   out.push(today.length||all.some(e=>e.g.state==="in")?"Enjoy the games!":"Have a great day!");
   return out}
 const enVoices=()=>{try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){return[]}};
