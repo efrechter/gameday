@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-22d";
+var GD_V="12-22e";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22d)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22e)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -385,6 +385,7 @@ tr.me .rk{color:#fff}
 .hsec{font:800 30px "Barlow Condensed",sans-serif;margin:6px 0 12px}
 .hmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
 @media(max-width:760px){.hmg{grid-template-columns:minmax(0,1fr)}}
+.hmg.one{grid-template-columns:minmax(0,1fr)}
 .hmc{margin-bottom:0;display:flex;flex-direction:column}
 .hmc>header{flex:1}
 .hmc>header{min-height:150px;display:flex;flex-direction:column;justify-content:center}
@@ -1256,6 +1257,7 @@ function hBest(md){const f=hFacts(md).filter(x=>x.kind!=="Birthday"||x.alive)[0]
   return f?{y:f.y,k:f.k,t:f.t}:null}
 function hTeams(md){return Object.keys(TEAMS).filter(k=>!SET.hide[k]).map(k=>{const rs=hDay(md).filter(r=>r.k===k&&pastRow(r)).sort((a,b)=>b.y-a.y);
   return{k,rs,w:rs.filter(r=>res(r)==="w").length,l:rs.filter(r=>res(r)==="l").length,t:rs.filter(r=>res(r)==="t").length}})}
+const inSeason=(lg,d)=>{const m=d.getMonth()+1,x=m*100+d.getDate();return lg==="nhl"?(x>=1001||x<=620):(x>=315&&x<=1105)};
 function meetCard(md,nm,a,b){const A=TEAMS[a],B=TEAMS[b],P=CONFIG.people,m=hMeet(md,a,b),hk=A.league==="nhl",
   wa=m.filter(r=>res(r)==="w").length,wb=m.filter(r=>res(r)==="l").length,tt=m.length-wa-wb;
   return`<div class="hrv hmc"><header style="--a:${A.c1};--b:${B.c1};--a2:${A.c2};--b2:${B.c2}"><small>${hk?"Battle of New York":"Subway Series"} on ${esc(nm)}</small>
@@ -1271,10 +1273,10 @@ function renderHist(){const box=$("#hist"),d=hDate(),md=mdKey(d),db=H.db,nm=`${d
   if(H.tab==="riv"){const all=hAll(),riv=[["nyr","nyi"],["nyy","nym"]].filter(([a,b])=>!SET.hide[a]&&!SET.hide[b]);
     box.innerHTML=seg+riv.map(([a,b])=>rivalBlock(a,b,all)).join("")+`<p class="hsrc">Regular-season games since 1993 (hockey) and 1997 (baseball), from ESPN.</p>`;return}
   const nav=`<div class="hdn"><button class="ar" data-hd="-1" aria-label="Day before">‹</button><div><b>${nm}</b></div><button class="ar" data-hd="1" aria-label="Day after">›</button>${H.off?`<button class="tdy" data-hd="0">Today</button>`:""}</div>`;
-  const riv=[["nyr","nyi"],["nyy","nym"]].filter(([a,b])=>!SET.hide[a]&&!SET.hide[b]),tms=hTeams(md),facts=hFacts(md).slice(0,10);
+  const riv=[["nyr","nyi"],["nyy","nym"]].filter(([a,b])=>!SET.hide[a]&&!SET.hide[b]&&(inSeason(TEAMS[a].league,d)||hMeet(md,a,b).length)),tms=hTeams(md).filter(x=>x.rs.length),facts=hFacts(md).slice(0,10);
   box.innerHTML=seg+nav+
-    `<h3 class="hsec">Game summary</h3><div class="hmg">${riv.map(([a,b])=>meetCard(md,nm,a,b)).join("")}</div>
-    <div class="hrec"><span>Record on ${esc(nm)}</span>${tms.map(x=>{const T=TEAMS[x.k];return`<button class="hrc" data-tk="${x.k}" style="--c:${T.c1}" ${x.rs.length?"":"disabled"}>${logoH(teamLogo(x.k),T.abbr)}<b>${x.rs.length?`${x.w}–${x.l}${x.t?`–${x.t}`:""}`:"—"}</b></button>`}).join("")}</div>`+
+    (riv.length?`<h3 class="hsec">Game summary</h3><div class="hmg${riv.length===1?" one":""}">${riv.map(([a,b])=>meetCard(md,nm,a,b)).join("")}</div>`:"")+
+    (tms.length?`<div class="hrec"><span>Record on ${esc(nm)}</span>${tms.map(x=>{const T=TEAMS[x.k];return`<button class="hrc" data-tk="${x.k}" style="--c:${T.c1}" ${x.rs.length?"":"disabled"}>${logoH(teamLogo(x.k),T.abbr)}<b>${x.rs.length?`${x.w}–${x.l}${x.t?`–${x.t}`:""}`:"—"}</b></button>`}).join("")}</div>`:"")+
     `<h3 class="hsec">Fun facts</h3>${facts.length?`<div class="hfg">${facts.map(factCard).join("")}</div>`:`<p class="hnone">No fun facts for ${esc(nm)} yet.</p>`}`+
     `<p class="hsrc">Games from ESPN since 1993. Player facts and photos from Wikipedia and Wikimedia Commons.</p>`}
 function openHistTeam(k){const md=mdKey(hDate()),x=hTeams(md).find(t=>t.k===k);if(!x||!x.rs.length)return;const T=TEAMS[k];S.open=null;
