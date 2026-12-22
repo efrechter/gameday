@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-22c";
+var GD_V="12-22d";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22c)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22d)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -381,45 +381,36 @@ tr.me .rk{color:#fff}
 .hdn b{display:block;font:800 clamp(36px,4.6vw,50px)/1 "Barlow Condensed",sans-serif}
 .hdn button{min-height:52px;min-width:52px;border-radius:14px;border:1px solid var(--line);background:var(--pan);font-size:28px;line-height:1;color:var(--ink)}
 .hdn .tdy{font-size:17px;font-weight:600;padding:0 16px;margin-left:auto}
-.hh{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"l y" "l s" "l t";gap:4px 26px;align-items:center;width:100%;border:0;border-radius:26px;padding:28px 30px 32px;margin:0 0 18px;text-align:left;color:#fff;cursor:pointer;overflow:hidden;
-  background:var(--c);background:linear-gradient(120deg,var(--c) 40%,color-mix(in srgb,var(--c) 70%,#fff));box-shadow:inset 0 -8px 0 var(--c2),0 14px 34px rgba(15,26,44,.18)}
-.hhw{position:absolute;right:-40px;top:50%;width:300px;height:300px;transform:translateY(-50%) rotate(-12deg);object-fit:contain;opacity:.12;filter:grayscale(1) brightness(4);pointer-events:none}
-.hhl{grid-area:l;display:flex;flex-direction:column;gap:10px;position:relative}
-.hhl .lg.xl{width:96px;height:96px;box-shadow:0 8px 22px rgba(0,0,0,.28)}
-.hhl .lg+.lg{width:64px;height:64px;align-self:center}
-.hhy{grid-area:y;position:relative;font:800 clamp(72px,9vw,110px)/.85 "Barlow Condensed",sans-serif}
-.hhy small{font:600 17px Barlow,sans-serif;opacity:.8;margin-left:12px;vertical-align:middle}
-.hhs{grid-area:s;position:relative;font:800 clamp(28px,3vw,36px)/1.1 "Barlow Condensed",sans-serif;opacity:.95}
-.hhs i{font-style:normal;margin:0 4px}
-.hht{grid-area:t;position:relative;font:500 clamp(20px,2.2vw,24px)/1.35 Barlow,sans-serif;max-width:720px}
-@media(max-width:600px){.hh{grid-template-columns:minmax(0,1fr);grid-template-areas:"l" "y" "s" "t";padding:22px 20px 26px}.hhl{flex-direction:row}}
-.hpill{display:inline-block;margin-top:6px;padding:6px 16px;border-radius:999px;background:rgba(255,255,255,.2);font:700 19px Barlow,sans-serif}
-.hpill.cup{background:var(--gold);color:#3a2a00}
-.hhs small{font:600 16px Barlow,sans-serif;opacity:.8}
-.hnone{font-size:20px;color:var(--mute);margin:10px 0 18px}
-.hxg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 26px}
-@media(max-width:980px){.hxg{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:600px){.hxg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hx{display:flex;flex-direction:column;align-items:center;gap:8px;border:0;border-top:6px solid var(--c);border-radius:18px;background:var(--pan);box-shadow:var(--sh);padding:14px 10px 16px;color:inherit;cursor:pointer;text-align:center}
-html.night .hx,html.night .htt{border-left:1px solid var(--line);border-right:1px solid var(--line);border-bottom:1px solid var(--line);box-shadow:none}
-.hxy{font:800 34px/1 "Barlow Condensed",sans-serif;color:var(--c)}
-html.night .hxy{color:var(--ink)}
-.hxl{display:flex;align-items:center;gap:6px}
-.hxl .lg{width:42px;height:42px}
-.hxl i{font-style:normal;color:var(--mute);font-size:13px;font-weight:600}
-.hxs{font:800 30px/1 "Barlow Condensed",sans-serif}
-.hxs small{font:600 13px Barlow,sans-serif;color:var(--mute);margin-left:5px}
-.hxk{font-size:14px;font-weight:600;color:var(--mute)}
-.hxk b{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px}
-.hxk .cup{background:var(--gold);color:#3a2a00}.hxk .ok{background:#16a34a;color:#fff}
-.hxt{font-size:15px;line-height:1.3}
-.hth{font:800 26px "Barlow Condensed",sans-serif;margin:0 0 10px;color:var(--mute)}
-.htg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 26px}
-@media(max-width:760px){.htg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.htt{display:flex;align-items:center;gap:12px;border:0;border-left:6px solid var(--c);border-radius:16px;background:var(--pan);box-shadow:var(--sh);padding:12px 14px;color:inherit;cursor:pointer;text-align:left}
-.htt .lg{width:44px;height:44px}
-.htt b{display:block;font:800 28px/1 "Barlow Condensed",sans-serif}
-.htt small{color:var(--mute);font-size:14px;font-weight:600}
+.hnone{font-size:19px;color:var(--mute);margin:4px 0 24px}
+.hsec{font:800 30px "Barlow Condensed",sans-serif;margin:6px 0 12px}
+.hmg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.hmg{grid-template-columns:minmax(0,1fr)}}
+.hmc{margin-bottom:0;display:flex;flex-direction:column}
+.hmc>header{flex:1}
+.hmc>header{min-height:150px;display:flex;flex-direction:column;justify-content:center}
+.hmc .hrr>span>b{font-size:52px}
+.hmc .hrb{padding:12px 16px 14px}
+.hnm{display:flex;align-items:center;gap:16px;margin-top:10px;text-align:left}
+.hnm>span{display:flex;flex:none}.hnm .lg.xl{width:56px;height:56px}.hnm .lg+.lg{margin-left:-14px}
+.hnm p{margin:0;font:600 19px/1.3 Barlow,sans-serif}
+.hrec{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:16px 0 30px}
+.hrec>span{color:var(--mute);font-weight:600;margin-right:4px}
+.hrc{display:inline-flex;align-items:center;gap:8px;border:0;border-bottom:4px solid var(--c);border-radius:14px;background:var(--pan);box-shadow:var(--sh);padding:6px 14px 6px 6px;color:inherit;cursor:pointer}
+.hrc .lg{width:36px;height:36px}
+.hrc b{font:800 22px "Barlow Condensed",sans-serif}
+.hrc:disabled{opacity:.5;cursor:default}
+html.night .hrc,html.night .hf{border-left:1px solid var(--line);border-right:1px solid var(--line);border-top:1px solid var(--line);box-shadow:none}
+.hfg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:24px}
+@media(max-width:760px){.hfg{grid-template-columns:minmax(0,1fr)}}
+.hf{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--pan);border-radius:18px;box-shadow:var(--sh);padding:14px 16px;border-left:6px solid var(--c)}
+.hfp{position:relative;width:84px;height:84px}
+.hfi{width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:var(--soft);display:block}
+.hfb{position:absolute;right:-6px;bottom:-4px}.hfb .lg{width:34px;height:34px;box-shadow:0 0 0 3px var(--pan)}
+.hfp>.lg.xl{width:84px;height:84px}
+.hft{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.hft b{padding:3px 10px;border-radius:999px;background:var(--c);color:#fff;font-size:13px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;box-shadow:inset 0 -2px 0 var(--c2)}
+.hft span{color:var(--mute);font-weight:600;font-size:15px}
+.hf p{margin:6px 0 0;font-size:18px;line-height:1.35}
 .hsh{text-align:center;padding:6px 4px 4px}
 .hshl{display:flex;justify-content:center;align-items:center;gap:12px;margin-bottom:8px}
 .hshl .lg.xl{width:84px;height:84px}
@@ -1242,55 +1233,51 @@ function rivalBlock(a,b,all){const A=TEAMS[a],B=TEAMS[b],P=CONFIG.people,games=a
     <div class="hrb">${series.length?`<h4>Playoff meetings</h4><div class="hser">${series.map(r=>{const[x,y]=String(r.s).split("-").map(Number),wk=x>y?a:b,W=TEAMS[wk];return`<span style="--c:${W.c1};--c2:${W.c2}">${r.y} ${esc(r.p)}: ${esc(W.name)} ${Math.max(x,y)}–${Math.min(x,y)}</span>`}).join("")}</div>`:""}
       ${ba||bb?`<h4>Biggest wins</h4>${[ba&&[a,ba],bb&&[b,bb]].filter(Boolean).map(([k,r])=>`<p><b>${esc(TEAMS[k].name)}:</b> ${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)} on ${dt(r)}</p>`).join("")}`:""}
       ${last.length?`<h4>Last meetings</h4><div class="hlast">${last.map(r=>{const wk=res(r)==="w"?a:res(r)==="l"?b:null,W=wk?TEAMS[wk]:{c1:"#5b6880",c2:"#5b6880",abbr:"TIE"};return`<span style="--c:${W.c1};--c2:${W.c2}">${dt(r)} ${W.abbr} ${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)}</span>`}).join("")}</div>`:""}</div></div>`}
-/* highlights for a date: moments, titles, series wins, playoff wins, crosstown games (weighted) */
+/* On this day: game summary (rivalry meetings on this date, records) + fun facts (moments, titles, verified player facts, birthdays) */
 const shortRound=p=>({"Stanley Cup Final":"Cup Final","Conference Final":"Conf. Final","First Round":"Round 1","Second Round":"Round 2","Qualifying Round":"Qualifier","Wild Card":"Wild Card"})[p]||p;
-const oppLogo=(k,o)=>{const lg=TEAMS[k].league;return BYABBR[o]?teamLogo(BYABBR[o]):L(lg,o,`https://a.espncdn.com/i/teamlogos/${lg}/500/${o.toLowerCase()}.png`)};
-function hItems(md){const db=H.db;if(!db)return[];const vis=k=>TEAMS[k]&&!SET.hide[k],t0=day0(new Date()),out=[],seen=new Set();
-  const moms=(db.moments[md]||[]).filter(m=>vis(m[1]));
-  moms.forEach(m=>out.push({w:10,y:m[0],k:m[1],v:m[3]||"",t:m[2],kind:"m"}));
-  for(const r of hDay(md)){if(!vis(r.k))continue;const[mm,dd]=r.md.split("-").map(Number);if(new Date(r.y,mm-1,dd)>=t0)continue;
-    if(moms.some(m=>m[0]===r.y&&(m[1]===r.k||m[3]===r.k)))continue;
-    const cx=crossOf(r),win=res(r)==="w";if(cx&&personOf(r.k)!==0&&vis(BYABBR[r.o]))continue;
-    const w=r.c===2?9:r.c===1&&win?7:r.p&&win?5:cx?4:0;if(!w)continue;
-    const key=r.y+r.md+[r.k,r.o].sort().join();if(seen.has(key))continue;seen.add(key);
-    out.push({w,y:r.y,k:r.k,o:r.o,on:r.on,r,kind:cx&&!r.p?"x":"p",t:cx&&!r.p?rivalText(r):poText(r)})}
+const pastRow=r=>{const[mm,dd]=r.md.split("-").map(Number);return new Date(r.y,mm-1,dd)<day0(new Date())};
+const cImg=f=>f?`https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(f)}?width=200`:"";
+const ageOn=(y,d)=>d.getFullYear()-y;
+function hFacts(md){const db=H.db;if(!db)return[];const vis=k=>TEAMS[k]&&!SET.hide[k],out=[],d=hDate(),P=CONFIG.people,seen=new Set();
+  (db.moments[md]||[]).filter(m=>vis(m[1])).forEach(m=>{seen.add(m[0]+m[1]);out.push({w:10,y:m[0],k:m[1],kind:m[3]?"Rivalry":"Moment",t:m[2],v:m[3]||""})});
+  for(const r of hDay(md)){if(!vis(r.k)||!pastRow(r)||seen.has(r.y+r.k))continue;
+    if(r.c===2)out.push({w:9,y:r.y,k:r.k,kind:"Champions",t:poText(r)});
+    else if(r.c===1&&res(r)==="w"&&!(crossOf(r)&&personOf(r.k)!==0))out.push({w:6,y:r.y,k:r.k,kind:"Playoffs",t:poText(r)})}
+  ((db.facts||{})[md]||[]).filter(f=>vis(f[1])).forEach(f=>out.push({w:8,y:f[0],k:f[1],kind:f[2],t:f[3],img:f[4]}));
+  ((db.born||{})[md]||[]).filter(b=>vis(b[1])).sort((x,y)=>(y[0]>=1930)-(x[0]>=1930)).slice(0,3).forEach((b,i)=>{const T=TEAMS[b[1]],age=ageOn(b[0],d);
+    out.push({w:4-i/10,y:b[0],k:b[1],kind:"Birthday",img:b[5],alive:b[4],name:b[2],
+      t:b[4]&&H.off===0?`${b[2]} turns ${age} today. ${T.name}, ${b[3]}.`:b[4]?`${b[2]} was born on this day in ${b[0]}. ${T.name}, ${b[3]}.`:`${b[2]} was born on this day in ${b[0]}. ${T.name}, ${b[3]}.`})});
   return out.sort((a,b)=>b.w-a.w||a.y-b.y)}
-function hBest(md){const it=hItems(md)[0];return it?{y:it.y,k:it.k,t:it.t}:null}
-function hTeams(md){const t0=day0(new Date());return Object.keys(TEAMS).filter(k=>!SET.hide[k]).map(k=>{
-  const rs=hDay(md).filter(r=>{const[mm,dd]=r.md.split("-").map(Number);return r.k===k&&new Date(r.y,mm-1,dd)<t0}).sort((a,b)=>b.y-a.y);
+function hMeet(md,a,b){const seen=new Set();return hDay(md).filter(r=>pastRow(r)&&((r.k===a&&r.o===TEAMS[b].abbr)||(r.k===b&&r.o===TEAMS[a].abbr))).map(r=>r.k===a?r:{...r,k:a,o:TEAMS[b].abbr,ms:r.ts,ts:r.ms,h:r.h?0:1})
+  .filter(r=>{const key=r.y+"|"+r.ms+"|"+r.ts;return!seen.has(key)&&seen.add(key)}).sort((x,y)=>y.y-x.y)}
+function hBest(md){const f=hFacts(md).filter(x=>x.kind!=="Birthday"||x.alive)[0];if(f&&f.w>=6)return{y:f.y,k:f.k,t:f.t};
+  for(const[a,b]of[["nyr","nyi"],["nyy","nym"]]){if(SET.hide[a]||SET.hide[b])continue;const m=hMeet(md,a,b);if(m.length)return{y:m[m.length-1].y,k:a,t:rivalText(m[m.length-1])}}
+  if(f&&f.kind==="Birthday"&&f.alive)return{y:f.y,k:f.k,t:`Happy birthday to ${f.t.replace(" turns "," who turns ").replace(" today. "," today! ")}`};
+  return f?{y:f.y,k:f.k,t:f.t}:null}
+function hTeams(md){return Object.keys(TEAMS).filter(k=>!SET.hide[k]).map(k=>{const rs=hDay(md).filter(r=>r.k===k&&pastRow(r)).sort((a,b)=>b.y-a.y);
   return{k,rs,w:rs.filter(r=>res(r)==="w").length,l:rs.filter(r=>res(r)==="l").length,t:rs.filter(r=>res(r)==="t").length}})}
-const scoreOf=r=>`${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)}`;
-function wv(r){const ok=BYABBR[r.o],lost=res(r)==="l";return{wk:lost&&ok?ok:r.k,a:lost?[oppLogo(r.k,r.o),r.o,r.on]:[teamLogo(r.k),TEAMS[r.k].abbr,TEAMS[r.k].name],b:lost?[teamLogo(r.k),TEAMS[r.k].abbr,TEAMS[r.k].name]:[oppLogo(r.k,r.o),r.o,r.on]}}
-function gLabel(r,long){const P=CONFIG.people;if(crossOf(r)&&!r.p){const v=wv(r);return res(r)==="t"?"Tie":`Point for ${P[personOf(v.wk)].name}`}
-  const g=r.n?` · ${long?"Game ":"G"}${r.n}`:"",rn=long?r.p:shortRound(r.p);
-  if(r.c===2)return`${r.p==="World Series"?"World Series":"Stanley Cup"} champions${g}`;if(r.c===1)return`Won the ${long?rnd(r.p):rn}${g}`;return rn+g}
-function tileH(it,i){const T=TEAMS[it.k],r=it.r;
-  if(it.kind==="m"){const v=it.v&&TEAMS[it.v];return`<button class="hx" data-hi="${i}" style="--c:${T.c1};--c2:${T.c2}"><span class="hxy">${it.y}</span><span class="hxl">${logoH(teamLogo(it.k),T.abbr)}${v?logoH(teamLogo(it.v),v.abbr):""}</span><span class="hxt">${esc(it.t.length>70?it.t.slice(0,68).replace(/\s+\S*$/,"")+"…":it.t)}</span></button>`}
-  const v=wv(r),W=TEAMS[v.wk],lab=gLabel(r);
-  return`<button class="hx" data-hi="${i}" style="--c:${W.c1};--c2:${W.c2}"><span class="hxy">${r.y}</span>
-    <span class="hxl">${logoH(v.a[0],v.a[1])}<i>beat</i>${logoH(v.b[0],v.b[1])}</span>
-    <span class="hxs">${scoreOf(r)}${r.x?`<small>${esc(r.x.replace(/^(\d+)$/,"$1 inn"))}</small>`:""}</span>
-    <span class="hxk">${r.c===2?`<b class="cup">Champions</b>`:r.c===1?`<b class="ok">Won series</b>`:esc(lab)}</span></button>`}
-function renderHist(){const box=$("#hist"),d=hDate(),md=mdKey(d),db=H.db,nm=`${d.toLocaleDateString([],{month:"long"})} ${d.getDate()}`;H.items=[];
+function meetCard(md,nm,a,b){const A=TEAMS[a],B=TEAMS[b],P=CONFIG.people,m=hMeet(md,a,b),hk=A.league==="nhl",
+  wa=m.filter(r=>res(r)==="w").length,wb=m.filter(r=>res(r)==="l").length,tt=m.length-wa-wb;
+  return`<div class="hrv hmc"><header style="--a:${A.c1};--b:${B.c1};--a2:${A.c2};--b2:${B.c2}"><small>${hk?"Battle of New York":"Subway Series"} on ${esc(nm)}</small>
+    ${m.length?`<div class="hrr"><span>${logoH(teamLogo(a),A.abbr,1)}<b>${wa}</b><em>${esc(A.name)} · ${esc(P[personOf(a)].name)}</em></span><i>${tt?`${tt} tie${tt>1?"s":""}`:"vs"}</i><span>${logoH(teamLogo(b),B.abbr,1)}<b>${wb}</b><em>${esc(B.name)} · ${esc(P[personOf(b)].name)}</em></span></div>`
+      :`<div class="hnm"><span>${logoH(teamLogo(a),A.abbr,1)}${logoH(teamLogo(b),B.abbr,1)}</span><p>${hk?`The ${esc(A.name)} and ${esc(B.name)} haven't played each other on ${esc(nm)} since at least 1993.`:`The ${esc(A.name)} and ${esc(B.name)} have never played each other on ${esc(nm)}.`}</p></div>`}</header>
+    ${m.length?`<div class="hrb"><div class="hlast">${m.map(r=>{const wk=res(r)==="w"?a:res(r)==="l"?b:null,W=wk?TEAMS[wk]:{c1:"#5b6880",c2:"#5b6880",abbr:"TIE"};return`<span style="--c:${W.c1};--c2:${W.c2}">${r.y}${r.p?` ${esc(shortRound(r.p))}`:""} · ${W.abbr} ${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)}${esc(xTxt(r))}</span>`}).join("")}</div></div>`:""}</div>`}
+function factCard(f){const T=TEAMS[f.k],img=f.img?cImg(f.img):"";
+  return`<div class="hf" style="--c:${T.c1};--c2:${T.c2}"><div class="hfp">${img?`<img class="hfi" src="${esc(img)}" alt="" loading="lazy"><span class="hfb">${logoH(teamLogo(f.k),T.abbr)}</span>`:logoH(teamLogo(f.k),T.abbr,1)}</div>
+    <div><div class="hft"><b>${esc(f.kind)}</b><span>${f.kind==="Birthday"?`Born ${f.y}`:`${f.y} · ${agoTxt(f.y)}`}</span></div><p>${esc(f.t)}</p></div></div>`}
+function renderHist(){const box=$("#hist"),d=hDate(),md=mdKey(d),db=H.db,nm=`${d.toLocaleDateString([],{month:"long"})} ${d.getDate()}`;
   const seg=`<div class="seg htab" role="tablist">${[["day","On this day"],["riv","Rivalries"]].map(([v,l])=>`<button role="tab" data-ht="${v}" aria-selected="${H.tab===v}">${l}</button>`).join("")}</div>`;
   if(!db){if(!H.busy&&!H.err)loadHist();box.innerHTML=seg+(H.err?`<p class="wait">Can't load the team history right now. Check the Wi-Fi and try again. <button class="btn" data-hd="r">Try again</button></p>`:`<p class="wait">Loading team history…</p>`);return}
   if(H.tab==="riv"){const all=hAll(),riv=[["nyr","nyi"],["nyy","nym"]].filter(([a,b])=>!SET.hide[a]&&!SET.hide[b]);
     box.innerHTML=seg+riv.map(([a,b])=>rivalBlock(a,b,all)).join("")+`<p class="hsrc">Regular-season games since 1993 (hockey) and 1997 (baseball), from ESPN.</p>`;return}
-  const its=H.items=hItems(md),hero=its[0],rest=its.slice(1,9),tms=hTeams(md).filter(x=>x.rs.length);
   const nav=`<div class="hdn"><button class="ar" data-hd="-1" aria-label="Day before">‹</button><div><b>${nm}</b></div><button class="ar" data-hd="1" aria-label="Day after">›</button>${H.off?`<button class="tdy" data-hd="0">Today</button>`:""}</div>`;
-  let heroH="";if(hero){const r=hero.r,g=r&&wv(r),hk=g?g.wk:hero.k,T=TEAMS[hk]||TEAMS[hero.k],v=hero.kind==="m"&&hero.v&&TEAMS[hero.v];
-    heroH=`<button class="hh" data-hi="0" style="--c:${T.c1};--c2:${T.c2}">
-      <span class="hhl">${g?logoH(g.a[0],g.a[1],1)+logoH(g.b[0],g.b[1],1):logoH(teamLogo(hero.k),TEAMS[hero.k].abbr,1)+(v?logoH(teamLogo(hero.v),v.abbr,1):"")}</span>
-      <span class="hhy">${hero.y}<small>${agoTxt(hero.y)}</small></span>
-      ${g?`<span class="hhs">${esc(g.a[2])} ${Math.max(r.ms,r.ts)}<i>–</i>${Math.min(r.ms,r.ts)} ${esc(g.b[2])}${r.x?` <small>${esc(xTxt(r).trim())}</small>`:""}</span><span class="hht"><b class="hpill${r.c===2?" cup":""}">${esc(gLabel(r,1))}</b></span>`:`<span class="hht">${esc(hero.t)}</span>`}</button>`}
-  box.innerHTML=seg+nav+(heroH||`<p class="hnone">No big moments on ${esc(nm)}. Here's how the teams have done on this date.</p>`)+
-    (rest.length?`<div class="hxg">${rest.map((it,i)=>tileH(it,i+1)).join("")}</div>`:"")+
-    (tms.length?`<h3 class="hth">On ${esc(nm)} since 1993</h3><div class="htg">${tms.map(x=>{const T=TEAMS[x.k];return`<button class="htt" data-tk="${x.k}" style="--c:${T.c1};--c2:${T.c2}">${logoH(teamLogo(x.k),T.abbr)}<span><b>${x.w}–${x.l}${x.t?`–${x.t}`:""}</b><small>${esc(T.name)}</small></span></button>`}).join("")}</div>`:"")}
-function openHistItem(it){const T=TEAMS[it.k],r=it.r,v=it.kind==="m"&&it.v&&TEAMS[it.v];S.open=null;
-  $("#shc").innerHTML=`<div class="hsh" style="--c:${T.c1};--c2:${T.c2}"><div class="hshl">${logoH(teamLogo(it.k),T.abbr,1)}${r?logoH(oppLogo(r.k,r.o),r.o,1):v?logoH(teamLogo(it.v),v.abbr,1):""}</div>
-    <div class="hshy">${it.y}<small>${agoTxt(it.y)}</small></div>${r?`<div class="hshs">${esc(wv(r).a[2])} ${scoreOf(r)} ${esc(wv(r).b[2])}${esc(xTxt(r))}</div><div class="hshk">${esc(gLabel(r,1))}</div>`:""}<p>${esc(it.t)}</p></div>`;
-  $("#sheet").hidden=false}
-function openHistTeam(k){const md=mdKey(hDate()),x=hTeams(md).find(t=>t.k===k);if(!x)return;const T=TEAMS[k];S.open=null;
+  const riv=[["nyr","nyi"],["nyy","nym"]].filter(([a,b])=>!SET.hide[a]&&!SET.hide[b]),tms=hTeams(md),facts=hFacts(md).slice(0,10);
+  box.innerHTML=seg+nav+
+    `<h3 class="hsec">Game summary</h3><div class="hmg">${riv.map(([a,b])=>meetCard(md,nm,a,b)).join("")}</div>
+    <div class="hrec"><span>Record on ${esc(nm)}</span>${tms.map(x=>{const T=TEAMS[x.k];return`<button class="hrc" data-tk="${x.k}" style="--c:${T.c1}" ${x.rs.length?"":"disabled"}>${logoH(teamLogo(x.k),T.abbr)}<b>${x.rs.length?`${x.w}–${x.l}${x.t?`–${x.t}`:""}`:"—"}</b></button>`}).join("")}</div>`+
+    `<h3 class="hsec">Fun facts</h3>${facts.length?`<div class="hfg">${facts.map(factCard).join("")}</div>`:`<p class="hnone">No fun facts for ${esc(nm)} yet.</p>`}`+
+    `<p class="hsrc">Games from ESPN since 1993. Player facts and photos from Wikipedia and Wikimedia Commons.</p>`}
+function openHistTeam(k){const md=mdKey(hDate()),x=hTeams(md).find(t=>t.k===k);if(!x||!x.rs.length)return;const T=TEAMS[k];S.open=null;
   $("#shc").innerHTML=`<div class="hsh" style="--c:${T.c1};--c2:${T.c2}"><div class="hshl">${logoH(teamLogo(k),T.abbr,1)}</div><div class="hshy" style="font-size:44px">${esc(T.name)}<small>${x.w}–${x.l}${x.t?`–${x.t}`:""} on ${esc(hDate().toLocaleDateString([],{month:"long",day:"numeric"}))}</small></div>
     <ul class="hgl">${x.rs.map(r=>`<li><b>${r.y}</b><i class="wl ${res(r)}">${res(r).toUpperCase()}</i><span>${r.h?"vs":"at"} ${esc(r.on)}${r.p?` <small>${esc(shortRound(r.p))}${r.n?` G${r.n}`:""}</small>`:""}</span><em>${r.ms}–${r.ts}${esc(xTxt(r))}</em></li>`).join("")}</ul></div>`;
   $("#sheet").hidden=false}
@@ -1302,7 +1289,6 @@ function histSay(){if(!SET.recapHist)return[];const b=hBest(mdKey(new Date()));i
 $("#hist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.ht){H.tab=b.dataset.ht;renderHist();return}
   if(b.dataset.hd){if(b.dataset.hd==="r"){H.err=false;loadHist(true);renderHist();return}H.off=b.dataset.hd==="0"?0:H.off+ +b.dataset.hd;renderHist();return}
-  if(b.dataset.hi){const it=H.items[+b.dataset.hi];if(it)openHistItem(it);return}
   if(b.dataset.tk)openHistTeam(b.dataset.tk)});
 $("#htz").addEventListener("click",e=>{if(e.target.closest("[data-htz]")){H.off=0;H.tab="day";location.hash="#history"}});
 

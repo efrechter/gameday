@@ -176,7 +176,11 @@ def build():
     d, k, text = m[0], m[1], m[2]
     vs = m[5] if len(m) > 5 else ""
     moments.setdefault(d[5:], []).append([int(d[:4]), k, text, vs])
+  import history_people
+  born, facts = history_people.people_data(lambda m: print(m, file=sys.stderr, flush=True))
   return {"built": NOW.strftime("%Y-%m-%d"), "from": {"mlb": 1993, "nhl": 1994},
+          "born_cols": ["year", "team", "name", "years with team", "alive", "commons image", "score"], "born": born,
+          "facts_cols": ["year", "team", "kind", "text", "commons image"], "facts": facts,
           "cols": ["year", "team", "opp", "oppName", "teamScore", "oppScore", "home", "extra", "round", "game", "series", "clinch"],
           "days": by, "moments": moments}, len(rows)
 
