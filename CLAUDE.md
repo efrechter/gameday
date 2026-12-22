@@ -17,6 +17,7 @@ then explain the result in plain words.
 | `snapshot.py` | Build script. Fetches today's data from ESPN, embeds it plus all team logos into the source, writes `index.html`. |
 | `index.html` | **The built app that gets deployed.** Never edit by hand; regenerate it. |
 | `icon.png` | Home-screen icon (512×512). |
+| `history.py` / `history.json` | Team history data for the History tab (see Features). Run `python3 history.py` to rebuild. |
 
 ## Build
 
@@ -31,7 +32,7 @@ the app always loads fresh data itself.
 
 ## Deploy
 
-GitHub Pages from the `main` branch, root folder. Commit and push `index.html` and
+GitHub Pages from the `main` branch, root folder. Commit and push `index.html`, `history.json` and
 `icon.png` (keep `index.src.html`, `snapshot.py` and this file in the repo too).
 The iPad picks up a new version on next open, or at the latest at the app's own 4 AM reload.
 
@@ -50,7 +51,7 @@ The iPad picks up a new version on next open, or at the latest at the app's own 
 - **Home:** greeting + clock header; house-divided banner (next Rangers–Islanders / Yankees–Mets game) with the **bragging-rights** Troy-vs-Donna season tally; two columns (Troy / Donna) of team cards: next game with a "ticket" time box, TV channel, last result, record, Opening Day countdown in the off-season.
 - **Home/Away:** every game carries `venue` (arena name). Cards and the day list show a HOME (filled) / AWAY (outlined) badge (`haH`) plus the arena; calendar chips are solid for home, outlined for away, with a key next to the filters.
 - **Removed:** the winner's sticky note (Dec 2026, the user didn't like it). Startup clears the old `gd-note` key.
-- **History tab ("On this day"):** Wikipedia's feed `en.wikipedia.org/api/rest_v1/feed/onthisday/all/MM/DD` (CORS ok), people ranked by how many Wikipedia languages cover them (Wikidata `wbgetentities` sitelinks, `origin=*`) plus a bonus for Americans born 1900–1975. Featured story skips grim events (`GRIM` regex) and prefers New York ones. Sections: featured, their teams' history (extract mentions Yankees/Mets/Rangers/Islanders), more picks, born, remembering, full lists. Tap → sheet with article extract and related articles. ‹ › browse days. Today's data cached in `gd-hist`. Home card `#htz` (setting `histHome`); recap adds a line (`recapHist`, `histSay()`). If Wikipedia is unreachable it shows a Try again button (no retry loop) and retries every 20 min.
+- **History tab ("On this day"):** team history only (the owner did not want general world history). Data file `history.json`, built by `history.py` (not by snapshot.py): every Yankees/Mets/Rangers/Islanders game ESPN has (MLB from 1993, NHL from 1993–94), grouped by MM-DD as compact rows (cols listed in the file), with playoff round, game number, series score and clinch flag (2 title, 1 series won, -1 eliminated), plus curated `MOMENTS` (famous dates, mostly pre-1993, each checked with `python3 history.py --verify` against Wikipedia's article source). Rebuild history.json once or twice a year; games after its `built` date are merged in from live data. Page: moments, playoff games, crosstown games, every game per team on that date, and the two rivalry records (regular season W–L–T, playoff series, biggest wins, last meetings). ‹ › browse days. Cached in localStorage `gd-hist2` (refetched when GD_V changes). Home card `#htz` and one recap line (`hBest()`: moment > title > series win > playoff win > crosstown game); settings `histHome`, `recapHist`.
 - **Live display:** ESPN's raw clock ("20:00 - 1st") is shown as "1st period · 20:00 left" via `liveTxt()` (short form "1st · 20:00" on Call it cards). Live calendar chips get a red dot (`.chip.lv`); the day-list row shows Live tag + score on one line and the clock under it. Day-list styles target direct children only (`.gr div>span`) so inline tags stay inline.
 - **Live game mode:** card becomes a mini scoreboard (period/clock, shots, last goal; baseball count, outs, runners diamond, batter/pitcher). Polls every 30 s during games.
 - **Score alerts:** full-screen celebration in team colors when one of their teams scores; synthesized goal horn / crowd sound (Web Audio, needs one tap per page load on iPad — the yellow "Tap to turn on sound" button).
@@ -63,7 +64,7 @@ The iPad picks up a new version on next open, or at the latest at the app's own 
 - **Settings tab** (hash `#options` — `#settings` is reserved by claude.ai): names, message, photos (stored in IndexedDB `gameday`), feature switches, frame timing, appearance, background, SeatGeek key, hide teams. Stored in `gd-settings`.
 
 Keep existing localStorage keys/shape when changing things so the parents' saved data survives updates:
-`gd-settings`, `gd-show`, `gd-lg`, `gd-sview`, `gd-hist`, `gd-daily`, `gd-shoot`, `gd-sound` (legacy).
+`gd-settings`, `gd-show`, `gd-lg`, `gd-sview`, `gd-hist2`, `gd-daily`, `gd-shoot`, `gd-sound` (legacy).
 
 ## Design decisions the owner made
 

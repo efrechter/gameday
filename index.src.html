@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-22a";
+var GD_V="12-22b";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22a)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22b)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -374,74 +374,81 @@ tr.me .rk{color:#fff}
 </section>
 
 <style>
-.hbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin:6px 0 18px}
+.hbar{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin:6px 0 20px}
 .hbar>div:first-child{flex:1 1 260px}
 .hk{color:var(--hot);font-weight:700;font-size:15px;letter-spacing:.08em;text-transform:uppercase}
 .hbar h2{font-size:clamp(40px,5vw,58px);font-weight:800;line-height:1}
+.hbar p{margin:4px 0 0;color:var(--mute)}
 .hnav{display:flex;gap:8px}
 .hnav button{min-height:48px;min-width:48px;padding:8px 18px;border-radius:12px;border:1px solid var(--line);background:var(--pan);font-size:18px;font-weight:600}
 .hnav button.ar{font-size:26px;line-height:1;padding:6px 14px}
-.hhero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--pan);border-radius:24px;overflow:hidden;box-shadow:0 1px 2px rgba(15,26,44,.05),0 12px 32px rgba(15,26,44,.08);margin-bottom:26px;cursor:pointer;text-align:left;width:100%;border:0;padding:0;color:inherit}
-html.night .hhero,html.night .hc,html.night .hp{border:1px solid var(--line);box-shadow:none}
-.hhero img{width:100%;height:100%;min-height:300px;max-height:420px;object-fit:cover;display:block;background:var(--soft)}
-.hhero>div{padding:26px 28px;display:flex;flex-direction:column;justify-content:center;gap:12px}
-.hy{font:800 clamp(64px,8vw,96px)/.9 "Barlow Condensed",sans-serif;color:var(--hot)}
-.hy small{display:block;font:600 17px Barlow,sans-serif;color:var(--mute);margin-top:8px}
-.hhero p{margin:0;font:500 clamp(21px,2.3vw,26px)/1.35 Barlow,sans-serif}
-.hmore{color:var(--mute);font-size:15px;font-weight:600}
-@media(max-width:760px){.hhero{grid-template-columns:minmax(0,1fr)}.hhero img{min-height:0;aspect-ratio:16/9}}
 .hs{margin:0 0 30px}
-.hs>h3{font:800 30px "Barlow Condensed",sans-serif;margin:0 0 12px;display:flex;align-items:center;gap:10px}
+.hs>h3{font:800 30px "Barlow Condensed",sans-serif;margin:0 0 12px;display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 10px}
 .hs>h3 small{font:500 15px Barlow,sans-serif;color:var(--mute)}
-.hg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-@media(max-width:980px){.hg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:560px){.hg{grid-template-columns:minmax(0,1fr)}}
-.hc{display:flex;flex-direction:column;background:var(--pan);border:0;border-radius:18px;overflow:hidden;box-shadow:var(--sh);text-align:left;padding:0;color:inherit;cursor:pointer}
-.hc img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:var(--soft)}
-.hc>div{padding:14px 16px 16px}
-.hc b{display:block;font:800 30px/1 "Barlow Condensed",sans-serif;color:var(--hot)}
-.hc b small{font:600 14px Barlow,sans-serif;color:var(--mute);margin-left:6px}
-.hc p{margin:6px 0 0;font-size:17px;line-height:1.35}
-.hteam{display:grid;gap:10px}
-.ht{display:flex;align-items:center;gap:14px;background:var(--pan);border:0;border-left:6px solid var(--c);border-radius:14px;padding:12px 16px;box-shadow:var(--sh);text-align:left;color:inherit;cursor:pointer;width:100%}
-.ht .lg{flex:none}
-.ht img.ph{width:56px;height:56px;border-radius:50%;object-fit:cover;flex:none}
-.ht b{font:800 26px "Barlow Condensed",sans-serif;color:var(--hot);flex:none;min-width:62px}
-.ht span{font-size:18px;line-height:1.3}
-.ht span small{display:block;color:var(--mute);font-size:14px;margin-top:2px}
-.htl{background:var(--pan);border-radius:18px;box-shadow:var(--sh);padding:4px 18px}
-html.night .htl{border:1px solid var(--line);box-shadow:none}
-.hr{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:baseline;padding:12px 0;border-top:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;color:inherit;cursor:pointer;font-size:18px;line-height:1.35}
-.hr:first-child{border-top:0}
-.hr b{font:800 24px "Barlow Condensed",sans-serif;color:var(--hot);text-align:right}
-.hpg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
-@media(max-width:980px){.hpg{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:600px){.hpg{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.hp{background:var(--pan);border:0;border-radius:18px;box-shadow:var(--sh);padding:16px 10px 14px;text-align:center;color:inherit;cursor:pointer}
-.hp img{width:96px;height:96px;border-radius:50%;object-fit:cover;object-position:50% 20%;display:block;margin:0 auto 10px;background:var(--soft)}
-.hp b{display:block;font:700 21px/1.1 "Barlow Condensed",sans-serif}
-.hp small{display:block;color:var(--mute);font-size:14px;margin-top:4px;line-height:1.25}
-.hp i{display:block;font-style:normal;font-weight:700;color:var(--hot);margin-top:6px}
-.hshow{margin-top:12px}
+.hm{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;background:var(--pan);border-radius:20px;box-shadow:var(--sh);padding:18px 22px 18px 26px;margin-bottom:14px;overflow:hidden}
+.hm::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c);box-shadow:inset -3px 0 0 var(--c2)}
+html.night .hm,html.night .hpo,html.night .htm,html.night .hrv{border:1px solid var(--line);box-shadow:none}
+.hm .lg.xl{width:76px;height:76px}
+.hmy{font:800 clamp(44px,5vw,60px)/.9 "Barlow Condensed",sans-serif;color:var(--c)}
+html.night .hmy{color:var(--ink)}
+.hmy>small{font:600 16px Barlow,sans-serif;color:var(--mute);margin-left:10px}
+.hm p{margin:8px 0 0;font:500 clamp(20px,2.2vw,24px)/1.35 Barlow,sans-serif}
+.hm .two{display:flex}.hm .two .lg+.lg{margin-left:-18px}
+.hpg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.hpg{grid-template-columns:minmax(0,1fr)}}
+.hpo{background:var(--pan);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.hpo header{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#fff;background:var(--c);box-shadow:inset 0 -5px 0 var(--c2)}
+.hpo header>b{font:800 30px "Barlow Condensed",sans-serif}
+.hpo header>span:not(.lg){flex:1;font-weight:600;opacity:.92}
+.hpo header .lg+.lg{margin-left:-8px}
+.hpo header .lg{width:44px;height:44px}
+.hpo>div{padding:14px 16px 16px}
+.hsc{font:800 30px/1.1 "Barlow Condensed",sans-serif}
+.hpo p{margin:6px 0 0;font-size:17px;line-height:1.35}
+.hbad{display:inline-block;margin-top:10px;padding:4px 12px;border-radius:999px;font-weight:700;font-size:14px;background:var(--gold);color:#3a2a00}
+.hbad.ok{background:#16a34a;color:#fff}.hbad.out{background:var(--soft);color:var(--mute)}
+.htms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.htms{grid-template-columns:minmax(0,1fr)}}
+.htm{background:var(--pan);border-radius:18px;box-shadow:var(--sh);overflow:hidden}
+.htm header{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#fff;background:var(--c);box-shadow:inset 0 -5px 0 var(--c2)}
+.htm header .lg{width:44px;height:44px}
+.htm header>b{flex:1;font:800 26px "Barlow Condensed",sans-serif}
+.htm header>small{font-weight:600;opacity:.9;text-align:right}
+.htm ul{list-style:none;margin:0;padding:6px 16px 10px}
+.htm li{display:grid;grid-template-columns:52px 26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:17px}
+.htm li:first-child{border-top:0}
+.htm li>b{font:800 21px "Barlow Condensed",sans-serif;color:var(--mute)}
+.htm li>em{font-style:normal;font:800 20px "Barlow Condensed",sans-serif;white-space:nowrap}
+.htm li small{color:var(--mute);font-size:14px}
+.wl.t{background:#8b95a7}
+.hmore{margin:2px 16px 14px}
+.hrv{background:var(--pan);border-radius:20px;box-shadow:var(--sh);overflow:hidden;margin-bottom:18px}
+.hrv>header{position:relative;color:#fff;padding:16px 20px 18px;text-align:center;background:#333;background:linear-gradient(105deg,var(--a) 0 49%,var(--b) 51%)}
+.hrv>header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--a2) 0 50%,var(--b2) 50%)}
+.hrv>header small{display:block;color:var(--gold);font-weight:700;font-size:15px}
+.hrr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;margin-top:8px}
+.hrr>span{display:flex;flex-direction:column;align-items:center;gap:4px}
+.hrr .lg.xl{width:64px;height:64px}
+.hrr>span>b{font:800 60px/1 "Barlow Condensed",sans-serif}
+.hrr>span>em{font-style:normal;font-size:15px;opacity:.9}
+.hrr i{font-style:normal;font:700 22px "Barlow Condensed",sans-serif;opacity:.85}
+.hrb{padding:14px 20px 16px}
+.hrb h4{font:700 20px "Barlow Condensed",sans-serif;color:var(--mute);margin:10px 0 6px;text-transform:uppercase;letter-spacing:.04em}
+.hrb h4:first-child{margin-top:0}
+.hser{display:flex;flex-wrap:wrap;gap:8px}
+.hser span{padding:6px 12px;border-radius:10px;background:var(--c);color:#fff;font-weight:600;font-size:15px;box-shadow:inset 0 -3px 0 var(--c2)}
+.hrb p{margin:4px 0;font-size:17px}
+.hlast{display:flex;flex-wrap:wrap;gap:6px}
+.hlast span{font-size:14px;font-weight:700;padding:4px 10px;border-radius:8px;color:#fff;background:var(--c);box-shadow:inset 0 -3px 0 var(--c2)}
 .hsrc{color:var(--mute);font-size:14px;margin:0 0 10px}
-.htz{display:flex;align-items:center;gap:18px;width:100%;margin:6px 0 10px;background:var(--pan);border:0;border-radius:20px;box-shadow:var(--sh);padding:12px;text-align:left;color:inherit;cursor:pointer}
+.htz{display:flex;align-items:center;gap:16px;width:100%;margin:6px 0 10px;background:var(--pan);border:0;border-radius:20px;box-shadow:var(--sh);padding:14px 18px;text-align:left;color:inherit;cursor:pointer}
 html.night .htz{border:1px solid var(--line);box-shadow:none}
-.htz img{width:150px;height:100px;border-radius:12px;object-fit:cover;flex:none}
-.htz small{display:block;color:var(--hot);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
-.htz span{display:block;font-size:19px;line-height:1.3;margin-top:3px}
-.htz>span{flex:1}
-.htz em{font-style:normal;color:var(--mute);font-size:15px;font-weight:600;flex:none;padding-right:8px}
-@media(max-width:600px){.htz img{width:90px;height:70px}.htz em{display:none}}
-.hdt .hy{font-size:64px}
-.hdt>p{font-size:21px;line-height:1.35;margin:8px 0 16px}
-.hdi{width:100%;max-height:380px;object-fit:cover;border-radius:14px;display:block;margin:0 0 14px;background:var(--soft)}
-.hdt h4{font:800 30px/1.05 "Barlow Condensed",sans-serif}
-.hdt h4+small{display:block;color:var(--mute);margin:2px 0 8px}
-.hex{font-size:18px;line-height:1.45;margin:8px 0 14px}
-.hrel{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 14px}
-.hrel>span{color:var(--mute);font-size:14px;font-weight:600}
-.hrel button{min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--soft);font-size:15px}
-.hrel button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.htz .lg{width:56px;height:56px;flex:none}
+.htz>span:not(.lg){flex:1}
+.htz>span:not(.lg)>small{display:block;color:var(--hot);font-weight:700;font-size:14px;letter-spacing:.06em;text-transform:uppercase}
+.htz>span:not(.lg)>span{display:block;font-size:19px;line-height:1.3;margin-top:3px}
+.htz em{font-style:normal;color:var(--mute);font-size:15px;font-weight:600;flex:none}
+@media(max-width:600px){.htz em{display:none}}
 </style>
 <section id="v-history" hidden><div id="hist"><p class="wait">Loading history…</p></div></section>
 
@@ -1120,10 +1127,10 @@ function renderSettings(){
     ${tog("recap","Recap button","Shows the Morning recap button next to Sound",SET.recap)}
     <label class="row"><span><b>Voice</b><small>For more natural voices, download one on the iPad under Settings › Accessibility › Spoken Content › Voices › English</small></span><select data-s="voice" data-str="1"><option value="">Automatic</option>${(canSpeak()?enVoices():[]).map(v=>`<option value="${esc(v.name)}"${SET.voice===v.name?" selected":""}>${esc(v.name)}</option>`).join("")}</select></label>
     <label class="row"><span><b>Speed</b></span><select data-s="recapRate">${opts([0.85,1,1.15],SET.recapRate,v=>({0.85:"Slower",1:"Normal",1.15:"Faster"})[v])}</select></label>
-    ${tog("recapHist","History in the recap","Ends the recap with something that happened on this day",SET.recapHist)}
+    ${tog("recapHist","History in the recap","Ends the recap with a team moment from this day, when there is one",SET.recapHist)}
     <div class="btns"><button class="btn" data-act="recap">Play the recap now</button></div></div>
-  <div class="grp"><h3>History</h3><p>The History tab shows what happened on this day, from Wikipedia.</p>
-    ${tog("histHome","On this day on the home screen","A small history card under the teams",SET.histHome)}</div>
+  <div class="grp"><h3>History</h3><p>The History tab shows what happened on this day for the Yankees, Mets, Rangers and Islanders, plus the crosstown rivalries.</p>
+    ${tog("histHome","On this day on the home screen","A small card under the teams when something big happened on this day",SET.histHome)}</div>
   <div class="grp"><h3>Photo frame</h3>
     ${tog("frame","Photo frame when idle","Slideshow with the clock and next game",SET.frame)}
     <label class="row"><span><b>Start after</b><small>Minutes without anyone touching the screen</small></span><select data-s="frameAfter">${opts([2,5,10,15,30,60],SET.frameAfter,v=>v+" min")}</select></label>
@@ -1174,77 +1181,92 @@ function playSound(horn){if(!SET.sound||!running())return;const t0=AC.currentTim
     const ro=AC.createBufferSource(),bp=AC.createBiquadFilter(),rg=AC.createGain(),lfo=AC.createOscillator(),lg=AC.createGain();ro.buffer=buf;bp.type="bandpass";bp.frequency.value=900;bp.Q.value=.6;
     rg.gain.setValueAtTime(0,t0+.1);rg.gain.linearRampToValueAtTime(.75,t0+.9);rg.gain.linearRampToValueAtTime(.45,t0+2.4);rg.gain.linearRampToValueAtTime(0,t0+3.8);
     lfo.frequency.value=6;lg.gain.value=.12;lfo.connect(lg);lg.connect(rg.gain);ro.connect(bp);bp.connect(rg);rg.connect(out);lfo.start(t0);lfo.stop(t0+4);ro.start(t0+.1);ro.stop(t0+4)}}
-/* ---------- on this day in history (Wikipedia) ---------- */
-const H={off:0,data:{},busy:{},err:{},more:{},list:[],open:null};
+/* ---------- team history: on this day + rivalries (history.json, built by history.py) ---------- */
+const H={off:0,db:null,busy:false,err:false,more:{}};
 const p2=n=>String(n).padStart(2,"0"),mdKey=d=>p2(d.getMonth()+1)+"-"+p2(d.getDate());
 const hDate=()=>{const d=day0(new Date());d.setDate(d.getDate()+H.off);return d};
-const NYRX=[["nyy",/New York Yankees|Yankee Stadium/],["nym",/New York Mets|Shea Stadium|Citi Field/],["nyr",/New York Rangers/],["nyi",/New York Islanders|Nassau (Veterans Memorial )?Coliseum|UBS Arena/]];
-const yrTxt=y=>y<=0?`${1-y} BC`:String(y),agoTxt=y=>{const n=new Date().getFullYear()-y;return n<=0?"This year":n===1?"1 year ago":`${n.toLocaleString()} years ago`};
-const hImg=(u,w)=>u?u.replace(/\/\d+px-/,`/${w}px-`):"";
-function hPage(p){const th=p.thumbnail;return{ti:(p.titles&&p.titles.normalized)||p.normalizedtitle||String(p.title||"").replace(/_/g," "),de:p.description||"",ex:p.extract||"",th:th?th.source:"",wd:p.wikibase_item||"",u:(p.content_urls&&(p.content_urls.mobile||p.content_urls.desktop||{}).page)||""}}
-function hItem(e,k){const ps=(e.pages||[]).slice(0,6).map(hPage);let team="";
-  for(const[t,rx]of NYRX)if(TEAMS[t]&&(rx.test(e.text)||(ps[0]&&rx.test(ps[0].ex)))){team=t;break}
-  return{y:e.year,t:String(e.text||"").replace(/\s+/g," ").trim(),k,ps,team,n:0}}
-async function rankPeople(o){const its=[...o.bi,...o.de].filter(i=>i.ps[0]&&i.ps[0].wd&&i.ps[0].th),ids=[...new Set(its.map(i=>i.ps[0].wd))],sc={},ch=[];
-  for(let i=0;i<ids.length;i+=50)ch.push(ids.slice(i,i+50));
-  const SF="enwiki|dewiki|frwiki|eswiki|itwiki|ptwiki|ruwiki|jawiki|zhwiki|plwiki|nlwiki|svwiki|arwiki|kowiki|hewiki|trwiki|ukwiki|fawiki|idwiki|viwiki|cswiki|fiwiki|huwiki|nowiki|dawiki";
-  await Promise.all(ch.map(async c=>{try{const j=await getJSON(`https://www.wikidata.org/w/api.php?action=wbgetentities&ids=${c.join("%7C")}&props=sitelinks&sitefilter=${SF.replace(/\|/g,"%7C")}&format=json&origin=*`,15000);
-    for(const[k,v]of Object.entries(j.entities||{}))sc[k]=Object.keys(v.sitelinks||{}).length}catch(e){}}));
-  its.forEach(i=>{i.n=(sc[i.ps[0].wd]||0)+(/American/.test(i.t)?5:0)+(i.k==="bi"&&i.y>=1900&&i.y<=1975?4:0)+Math.min(i.ps[0].ex.length,1500)/1000})}
-try{const c=JSON.parse(localStorage.getItem("gd-hist"));if(c&&c.key&&c.o)H.data[c.key]=c.o}catch(e){}
-async function loadHist(d){const key=mdKey(d);if(H.data[key]||H.busy[key])return;H.busy[key]=1;delete H.err[key];
-  try{const j=await getJSON(`https://en.wikipedia.org/api/rest_v1/feed/onthisday/all/${key.replace("-","/")}`,20000),
-    o={sel:(j.selected||[]).map(e=>hItem(e,"sel")),ev:(j.events||[]).map(e=>hItem(e,"ev")),bi:(j.births||[]).map(e=>hItem(e,"bi")),de:(j.deaths||[]).map(e=>hItem(e,"de"))};
-    await rankPeople(o);H.data[key]=o;
-    if(key===mdKey(new Date()))try{localStorage.setItem("gd-hist",JSON.stringify({key,o}))}catch(x){try{localStorage.removeItem("gd-hist")}catch(y){}}
-  }catch(e){if(!H.data[key])H.err[key]=1}
-  delete H.busy[key];if(S.view==="history"&&key===mdKey(hDate()))renderHist();renderHtz()}
-const GRIM=/\b(kill|killed|killing|shot|shoot|shooting|murder|murdered|massacre|bomb|bombing|terror|terrorist|attack|attacked|explosive|earthquake|tsunami|crash|crashed|disaster|died|deaths|executed|execution|assassinat|genocide|war crimes?|sank|wounded|injured|hostage|rape|riot)/i,grim=i=>GRIM.test(i.t);
-function heroOf(o){const sc=i=>(grim(i)?-20:0)+(/New York/.test(i.t)?4:0)+(/United States|American/.test(i.t)?2:0)+(i.ps.some(p=>p.th)?3:0)+(i.y<1990&&i.y>1700?1:0);
-  return[...o.sel].sort((a,b)=>sc(b)-sc(a)||a.y-b.y)[0]||null}
-const hThumb=i=>{const p=i.ps.find(p=>p.th);return p?p.th:""};
-function hRef(i){H.list.push(i);return H.list.length-1}
-const hName=i=>i.t.split(",")[0],hRole=i=>i.t.slice(i.t.indexOf(",")+1).replace(/\s*\((died|born)[^)]*\)/,"").trim();
-function teamItems(o){const seen=new Set();return[...o.sel,...o.ev,...o.bi,...o.de].filter(i=>i.team&&!SET.hide[i.team]&&!seen.has(i.t)&&seen.add(i.t)).sort((a,b)=>a.y-b.y)}
-function renderHist(){const box=$("#hist"),d=hDate(),key=mdKey(d),o=H.data[key];H.list=[];
-  const head=`<div class="hbar"><div><div class="hk">On this day</div><h2>${d.toLocaleDateString([],{month:"long"})} ${d.getDate()}</h2></div>
-    <div class="hnav"><button class="ar" data-hd="-1" aria-label="Day before">‹</button>${H.off?`<button data-hd="0">Today</button>`:""}<button class="ar" data-hd="1" aria-label="Day after">›</button></div></div>`;
-  if(!o){if(!H.busy[key]&&!H.err[key])loadHist(d);box.innerHTML=head+(H.err[key]?`<p class="wait">Can't reach Wikipedia right now. Check the Wi-Fi and try again. <button class="btn" data-hd="r">Try again</button></p>`:`<p class="wait">Looking up ${d.toLocaleDateString([],{month:"long"})} ${d.getDate()} in history…</p>`);return}
-  const hero=heroOf(o),rest=o.sel.filter(i=>i!==hero).sort((a,b)=>grim(a)-grim(b)||b.y-a.y),seen=new Set(o.sel.map(i=>i.t)),evs=o.ev.filter(i=>!seen.has(i.t)).sort((a,b)=>a.y-b.y),
-    tm=teamItems(o),ppl=(a,n)=>[...a].filter(i=>i.ps[0]&&i.ps[0].th).sort((x,y)=>y.n-x.n).slice(0,n).sort((x,y)=>x.y-y.y);
-  const card=i=>{const th=hThumb(i);return`<button class="hc" data-hi="${hRef(i)}">${th?`<img src="${esc(hImg(th,500))}" alt="" loading="lazy">`:""}<div><b>${yrTxt(i.y)}<small>${agoTxt(i.y)}</small></b><p>${esc(i.t)}</p></div></button>`};
-  const person=(i,dead)=>`<button class="hp" data-hi="${hRef(i)}"><img src="${esc(hImg(i.ps[0].th,330))}" alt="" loading="lazy"><b>${esc(hName(i))}</b><small>${esc(hRole(i))}</small><i>${dead?"Died":"Born"} ${yrTxt(i.y)}</i></button>`;
-  const rows=(a,id,n)=>{const all=H.more[id],sh=all?a:a.slice(0,n);return`${sh.length?`<div class="htl">${sh.map(i=>`<button class="hr" data-hi="${hRef(i)}"><b>${yrTxt(i.y)}</b><span>${esc(i.t)}</span></button>`).join("")}</div>`:""}${a.length>n?`<button class="btn hshow" data-hm="${id}">${all?"Show fewer":`Show all ${a.length}`}</button>`:""}`};
-  const tName=k=>TEAMS[k].name;
-  box.innerHTML=head+
-    (hero?`<button class="hhero" data-hi="${hRef(hero)}">${hThumb(hero)?`<img src="${esc(hImg(hThumb(hero),960))}" alt="">`:""}<div><div class="hy">${yrTxt(hero.y)}<small>${agoTxt(hero.y)}</small></div><p>${esc(hero.t)}</p><span class="hmore">Tap to read the story ›</span></div></button>`:"")+
-    (tm.length?`<div class="hs"><h3>From their teams' history</h3><div class="hteam">${tm.map(i=>{const T=TEAMS[i.team],ph=i.ps[0]&&i.ps[0].th;
-      return`<button class="ht" style="--c:${T.c1}" data-hi="${hRef(i)}">${logoH(teamLogo(i.team),T.abbr)}${ph&&i.k!=="ev"&&i.k!=="sel"?`<img class="ph" src="${esc(hImg(ph,330))}" alt="">`:""}<b>${yrTxt(i.y)}</b><span>${i.k==="bi"?`Born today: ${esc(i.t)}`:i.k==="de"?`Died today: ${esc(i.t)}`:esc(i.t)}<small>${esc(tName(i.team))}</small></span></button>`}).join("")}</div></div>`:"")+
-    (rest.length?`<div class="hs"><h3>More from this day</h3><div class="hg">${rest.map(card).join("")}</div></div>`:"")+
-    (o.bi.length?`<div class="hs"><h3>Born on this day</h3><div class="hpg">${ppl(o.bi,10).map(i=>person(i)).join("")}</div></div>`:"")+
-    (o.de.length?`<div class="hs"><h3>Remembering</h3><div class="hpg">${ppl(o.de,5).map(i=>person(i,1)).join("")}</div></div>`:"")+
-    (evs.length?`<div class="hs"><h3>Through the years <small>${evs.length} events</small></h3>${rows(evs,"ev",10)}</div>`:"")+
-    (o.bi.length?`<div class="hs"><h3>Everyone born on ${d.toLocaleDateString([],{month:"long"})} ${d.getDate()} <small>${o.bi.length} people</small></h3>${rows([...o.bi].sort((a,b)=>a.y-b.y),"bi",0)}</div>`:"")+
-    `<p class="hsrc">From Wikipedia's "On this day". Text and photos are from Wikipedia and its contributors (CC BY-SA).</p>`;
-  for(let k=-1;k<=1;k+=2){const n=new Date(d);n.setDate(n.getDate()+k);loadHist(n)}}
-function renderHistSheet(){const{i,p}=H.open,pg=i.ps[p]||{};
-  $("#shc").innerHTML=`<div class="hdt"><div class="hy">${yrTxt(i.y)}<small>${agoTxt(i.y)}${i.k==="bi"?" · Born":i.k==="de"?" · Died":""}</small></div><p>${esc(i.t)}</p>
-    ${pg.ti?`${pg.th?`<img class="hdi" src="${esc(hImg(pg.th,960))}" alt="">`:""}<h4>${esc(pg.ti)}</h4>${pg.de?`<small>${esc(pg.de)}</small>`:""}<p class="hex">${esc(pg.ex)}</p>`:""}
-    ${i.ps.length>1?`<div class="hrel"><span>More about:</span>${i.ps.map((q,n)=>`<button data-hp="${n}" aria-pressed="${n===p}">${esc(q.ti)}</button>`).join("")}</div>`:""}
-    ${pg.u?`<a class="btn" href="${esc(pg.u)}" target="_blank" rel="noopener">Read the full article on Wikipedia</a>`:""}</div>`}
-function openHist(i){S.open=null;H.open={i,p:0};renderHistSheet();$("#sheet").hidden=false;$("#sheet .sh-in").scrollTop=0}
-function renderHtz(){const el=$("#htz");if(!el)return;const o=H.data[mdKey(new Date())],h=o&&heroOf(o);
-  if(!SET.histHome||!h||grim(h))return setHTML(el,"");const th=hThumb(h);
-  setHTML(el,`<button class="htz" data-htz="1">${th?`<img src="${esc(hImg(th,330))}" alt="">`:""}<span><small>On this day in ${yrTxt(h.y)}</small><span>${esc(h.t)}</span></span><em>History ›</em></button>`)}
-function histSay(){if(!SET.recapHist)return[];const o=H.data[mdKey(new Date())];if(!o)return[];const out=[],h=heroOf(o);
-  if(h&&!grim(h)){let t=h.t.replace(/^(A|An|The) /,m=>m.toLowerCase());if(!/[.!?]$/.test(t))t+=".";out.push(`And on this day in ${yrTxt(h.y)}, ${t}`)}
-  const b=teamItems(o).find(i=>i.k==="bi");if(b)out.push(`${TEAMS[b.team].name} fans: ${hName(b)}, ${hRole(b)}, was born on this day in ${yrTxt(b.y)}.`);
+const agoTxt=y=>{const n=new Date().getFullYear()-y;return n<=0?"This year":n===1?"1 year ago":`${n} years ago`};
+try{localStorage.removeItem("gd-hist")}catch(e){}
+try{const c=JSON.parse(localStorage.getItem("gd-hist2"));if(c&&c.days)H.db=c}catch(e){}
+async function loadHist(force){if(H.busy||(H.db&&!force&&H.db.ver===window.GD_V))return;H.busy=true;H.err=false;
+  try{const j=await getJSON("history.json?v="+encodeURIComponent(window.GD_V||""),30000);if(!j||!j.days)throw new Error("bad");j.ver=window.GD_V;H.db=j;
+    try{localStorage.setItem("gd-hist2",JSON.stringify(j))}catch(x){}}
+  catch(e){if(!H.db)H.err=true}
+  H.busy=false;if(S.view==="history")renderHist();renderHtz()}
+/* a game row: {y,k,o,on,ms,ts,h,x,p,n,s,c} — c: 2 won the title, 1 won the series, -1 season ended */
+const hRow=(md,r)=>({md,y:r[0],k:r[1],o:r[2],on:r[3],ms:r[4],ts:r[5],h:r[6],x:r[7],p:r[8],n:r[9],s:r[10],c:r[11]});
+function hDay(md){const db=H.db;if(!db)return[];const rows=(db.days[md]||[]).map(r=>hRow(md,r)).filter(r=>TEAMS[r.k]),built=new Date((db.built||"2000-01-01")+"T23:59");
+  for(const e of allGames()){const g=e.g;if(g.state!=="post"||g.my==null||g.their==null||g.date<=built||mdKey(g.date)!==md)continue;
+    rows.push({md,y:g.date.getFullYear(),k:g.key,o:g.opp.abbr,on:g.opp.name,ms:+g.my,ts:+g.their,h:g.home?1:0,x:"",p:"",n:0,s:"",c:0})}
+  return rows}
+function hAll(){const db=H.db;if(!db)return[];const out=[];for(const md in db.days)for(const r of db.days[md])out.push(hRow(md,r));
+  const built=new Date((db.built||"2000-01-01")+"T23:59");
+  for(const e of allGames()){const g=e.g;if(g.state==="post"&&g.my!=null&&g.their!=null&&g.date>built)out.push({md:mdKey(g.date),y:g.date.getFullYear(),k:g.key,o:g.opp.abbr,on:g.opp.name,ms:+g.my,ts:+g.their,h:g.home?1:0,x:"",p:"",n:0,s:"",c:0})}
   return out}
+const res=r=>r.ms>r.ts?"w":r.ms<r.ts?"l":"t";
+const xTxt=r=>{if(!r.x)return"";if(TEAMS[r.k].league==="nhl")return" "+r.x;const n=+r.x;return n>9?` (${n} inn.)`:""};
+const xLong=r=>{if(!r.x)return"";if(TEAMS[r.k].league==="nhl")return({OT:" in overtime","2OT":" in double overtime","3OT":" in triple overtime","4OT":" in quadruple overtime",SO:" in a shootout"})[r.x]||" in overtime";const n=+r.x;return n>9?` in ${n} innings`:""};
+const rnd=p=>({"First Round":"first round","Second Round":"second round","Conference Final":"conference final","Qualifying Round":"qualifying round","Wild Card":"Wild Card round"})[p]||p;
+function poText(r){const T=TEAMS[r.k].name,sc=`${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)}${xLong(r)}`,g=r.n?` in Game ${r.n}`:"";
+  if(r.c===2)return`The ${T} won the ${r.p==="World Series"?"World Series":"Stanley Cup"}, beating the ${r.on} ${sc}${g}.`;
+  if(r.c===1)return`The ${T} beat the ${r.on} ${sc}${g} to win the ${rnd(r.p)}.`;
+  if(r.c===-1)return`The ${T}' season ended with a ${sc} loss to the ${r.on}${g} of the ${rnd(r.p)}.`;
+  const[w,l]=String(r.s||"0-0").split("-").map(Number),st=w>l?`${T} lead the series ${w}–${l}`:w<l?`${r.on} lead the series ${l}–${w}`:`Series tied ${w}–${l}`;
+  return`${res(r)==="w"?`The ${T} beat the ${r.on} ${sc}`:`The ${T} lost to the ${r.on} ${sc}`}. ${st}.`}
+const crossOf=r=>TEAMS[r.k].rival===r.o&&BYABBR[r.o];
+function rivalText(r){const P=CONFIG.people,wk=res(r)==="w"?r.k:res(r)==="l"?BYABBR[r.o]:null,lk=wk===r.k?BYABBR[r.o]:r.k;
+  if(!wk)return`The ${TEAMS[r.k].name} and ${TEAMS[BYABBR[r.o]].name} tied ${r.ms}–${r.ts}.`;
+  return`The ${TEAMS[wk].name} beat the ${TEAMS[lk].name} ${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)}${xLong(r)}. A point for ${P[personOf(wk)].name}.`}
+/* best thing to mention for a day: moment > title/series win > other playoff win > crosstown meeting */
+function hBest(md){const db=H.db;if(!db)return null;const ms=(db.moments[md]||[]).filter(m=>TEAMS[m[1]]&&!SET.hide[m[1]]);
+  if(ms.length){const m=[...ms].sort((a,b)=>a[0]-b[0])[0];return{y:m[0],k:m[1],t:m[2]}}
+  const rows=hDay(md).filter(r=>!SET.hide[r.k]&&r.y<new Date().getFullYear()),sc=r=>r.c===2?5:r.c===1?4:r.p&&res(r)==="w"?3:crossOf(r)?2:0;
+  const b=rows.filter(r=>sc(r)>0).sort((a,b)=>sc(b)-sc(a)||a.y-b.y)[0];if(!b)return null;
+  return{y:b.y,k:b.k,t:crossOf(b)&&!b.p?rivalText(b):poText(b)}}
+function rivalBlock(a,b,all){const A=TEAMS[a],B=TEAMS[b],P=CONFIG.people,games=all.filter(r=>r.k===a&&r.o===B.abbr).sort((x,y)=>x.y-y.y||x.md.localeCompare(y.md)),
+  reg=games.filter(r=>!r.p),w=reg.filter(r=>res(r)==="w").length,l=reg.filter(r=>res(r)==="l").length,t=reg.filter(r=>res(r)==="t").length,
+  ser={};games.filter(r=>r.p).forEach(r=>{const key=r.y+"|"+r.p;ser[key]=r});
+  const series=Object.values(ser).sort((x,y)=>x.y-y.y),big=(won)=>{const g=reg.filter(r=>res(r)===(won?"w":"l")).sort((x,y)=>Math.abs(y.ms-y.ts)-Math.abs(x.ms-x.ts)||y.y-x.y)[0];return g},
+  ba=big(true),bb=big(false),last=[...games].reverse().slice(0,6),since=games.length?games[0].y:"",lg=A.league,
+  dt=r=>{const[m,d]=r.md.split("-").map(Number);return`${m}/${d}/${String(r.y).slice(2)}`};
+  return`<div class="hrv"><header style="--a:${A.c1};--b:${B.c1};--a2:${A.c2};--b2:${B.c2}"><small>${lg==="nhl"?"Battle of New York":"Subway Series"} · regular season since ${since}</small>
+    <div class="hrr"><span>${logoH(teamLogo(a),A.abbr,1)}<b>${w}</b><em>${esc(A.name)} · ${esc(P[personOf(a)].name)}</em></span><i>${t?`${t} ties`:"–"}</i><span>${logoH(teamLogo(b),B.abbr,1)}<b>${l}</b><em>${esc(B.name)} · ${esc(P[personOf(b)].name)}</em></span></div></header>
+    <div class="hrb">${series.length?`<h4>Playoff meetings</h4><div class="hser">${series.map(r=>{const[x,y]=String(r.s).split("-").map(Number),wk=x>y?a:b,W=TEAMS[wk];return`<span style="--c:${W.c1};--c2:${W.c2}">${r.y} ${esc(r.p)}: ${esc(W.name)} ${Math.max(x,y)}–${Math.min(x,y)}</span>`}).join("")}</div>`:""}
+      ${ba||bb?`<h4>Biggest wins</h4>${[ba&&[a,ba],bb&&[b,bb]].filter(Boolean).map(([k,r])=>`<p><b>${esc(TEAMS[k].name)}:</b> ${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)} on ${dt(r)}</p>`).join("")}`:""}
+      ${last.length?`<h4>Last meetings</h4><div class="hlast">${last.map(r=>{const wk=res(r)==="w"?a:res(r)==="l"?b:null,W=wk?TEAMS[wk]:{c1:"#5b6880",c2:"#5b6880",abbr:"TIE"};return`<span style="--c:${W.c1};--c2:${W.c2}">${dt(r)} ${W.abbr} ${Math.max(r.ms,r.ts)}–${Math.min(r.ms,r.ts)}</span>`}).join("")}</div>`:""}</div></div>`}
+function renderHist(){const box=$("#hist"),d=hDate(),md=mdKey(d),db=H.db,nm=`${d.toLocaleDateString([],{month:"long"})} ${d.getDate()}`;
+  const head=`<div class="hbar"><div><div class="hk">On this day</div><h2>${nm}</h2><p>In Yankees, Mets, Rangers and Islanders history</p></div>
+    <div class="hnav"><button class="ar" data-hd="-1" aria-label="Day before">‹</button>${H.off?`<button data-hd="0">Today</button>`:""}<button class="ar" data-hd="1" aria-label="Day after">›</button></div></div>`;
+  if(!db){if(!H.busy&&!H.err)loadHist();box.innerHTML=head+(H.err?`<p class="wait">Can't load the team history right now. Check the Wi-Fi and try again. <button class="btn" data-hd="r">Try again</button></p>`:`<p class="wait">Loading team history…</p>`);return}
+  const thisYear=new Date().getFullYear(),vis=k=>TEAMS[k]&&!SET.hide[k],moms=(db.moments[md]||[]).filter(m=>vis(m[1])).sort((a,b)=>a[0]-b[0]),
+    rows=hDay(md).filter(r=>vis(r.k)&&!(r.y===thisYear&&H.off===0)),po=rows.filter(r=>r.p&&!(crossOf(r)&&personOf(r.k)!==0)).sort((a,b)=>a.y-b.y),
+    seen=new Set(),cross=rows.filter(r=>!r.p&&crossOf(r)).filter(r=>{const key=r.y+[r.k,BYABBR[r.o]].sort().join();return!seen.has(key)&&seen.add(key)}).sort((a,b)=>b.y-a.y);
+  const mom=m=>{const T=TEAMS[m[1]],v=m[3]&&TEAMS[m[3]];return`<div class="hm" style="--c:${T.c1};--c2:${T.c2}">${v?`<span class="two">${logoH(teamLogo(m[1]),T.abbr,1)}${logoH(teamLogo(m[3]),v.abbr,1)}</span>`:logoH(teamLogo(m[1]),T.abbr,1)}<div><div class="hmy">${m[0]}<small>${agoTxt(m[0])}</small></div><p>${esc(m[2])}</p></div></div>`};
+  const poC=r=>{const T=TEAMS[r.k],bd=r.c===2?`<span class="hbad">${r.p==="World Series"?"World Series champions":"Stanley Cup champions"}</span>`:r.c===1?`<span class="hbad ok">Won the series</span>`:r.c===-1?`<span class="hbad out">Season over</span>`:"";
+    return`<div class="hpo" style="--c:${T.c1};--c2:${T.c2}"><header>${logoH(teamLogo(r.k),T.abbr)}<b>${r.y}</b><span>${esc(r.p)}${r.n?` · Game ${r.n}`:""}</span></header><div><div class="hsc">${esc(T.name)} ${r.ms}, ${esc(r.on)} ${r.ts}${xTxt(r)}</div><p>${esc(poText(r))}</p>${bd}</div></div>`};
+  const crossC=r=>{const wk=res(r)==="w"?r.k:res(r)==="l"?BYABBR[r.o]:r.k,T=TEAMS[wk];return`<div class="hpo" style="--c:${T.c1};--c2:${T.c2}"><header>${[r.k,BYABBR[r.o]].sort((x,y)=>personOf(x)-personOf(y)).map(k=>logoH(teamLogo(k),TEAMS[k].abbr)).join("")}<b>${r.y}</b><span>${esc(TEAMS[r.h?r.k:BYABBR[r.o]].name)} home game</span></header><div><p style="margin:0;font-size:19px">${esc(rivalText(r))}</p></div></div>`};
+  const teams=Object.keys(TEAMS).filter(vis).map(k=>{const T=TEAMS[k],rs=rows.filter(r=>r.k===k&&!r.p).sort((a,b)=>b.y-a.y);if(!rs.length)return"";
+    const w=rs.filter(r=>res(r)==="w").length,l=rs.filter(r=>res(r)==="l").length,t=rs.filter(r=>res(r)==="t").length,id="t"+k,all=H.more[id],sh=all?rs:rs.slice(0,6);
+    return`<div class="htm" style="--c:${T.c1};--c2:${T.c2}"><header>${logoH(teamLogo(k),T.abbr)}<b>${esc(T.name)}</b><small>${w}–${l}${t?`–${t}`:""} on ${esc(nm)}</small></header>
+      <ul>${sh.map(r=>`<li><b>${r.y}</b><i class="wl ${res(r)}">${res(r).toUpperCase()}</i><span>${r.h?"vs":"at"} ${esc(r.on)}${crossOf(r)?` <small>· crosstown</small>`:""}</span><em>${r.ms}–${r.ts}${esc(xTxt(r))}</em></li>`).join("")}</ul>
+      ${rs.length>6?`<button class="btn hmore" data-hm="${id}">${all?"Show fewer":`Show all ${rs.length} games`}</button>`:""}</div>`}).filter(Boolean);
+  const all=hAll(),riv=[["nyr","nyi"],["nyy","nym"]].filter(([a,b])=>vis(a)&&vis(b));
+  box.innerHTML=head+
+    (moms.length?`<div class="hs"><h3>Moments to remember</h3>${moms.map(mom).join("")}</div>`:"")+
+    (po.length?`<div class="hs"><h3>Playoff games on ${esc(nm)}</h3><div class="hpg">${po.map(poC).join("")}</div></div>`:"")+
+    (cross.length?`<div class="hs"><h3>Crosstown games on ${esc(nm)}</h3><div class="hpg">${cross.map(crossC).join("")}</div></div>`:"")+
+    (teams.length?`<div class="hs"><h3>Every game on ${esc(nm)} <small>since ${db.from&&db.from.mlb||1993}</small></h3><div class="htms">${teams.join("")}</div></div>`:
+      (!moms.length&&!po.length?`<p class="wait">None of the four teams has played on ${esc(nm)} since 1993.</p>`:""))+
+    (riv.length?`<div class="hs"><h3>The rivalries</h3>${riv.map(([a,b])=>rivalBlock(a,b,all)).join("")}</div>`:"")+
+    `<p class="hsrc">Game results from ESPN (hockey since 1993–94, baseball since 1993). Older moments checked against Wikipedia.</p>`}
+function renderHtz(){const el=$("#htz");if(!el)return;const b=SET.histHome&&hBest(mdKey(new Date()));
+  if(!b)return setHTML(el,"");const T=TEAMS[b.k];
+  setHTML(el,`<button class="htz" data-htz="1">${logoH(teamLogo(b.k),T.abbr)}<span><small>On this day in ${b.y}</small><span>${esc(b.t)}</span></span><em>History ›</em></button>`)}
+function histSay(){if(!SET.recapHist)return[];const b=hBest(mdKey(new Date()));if(!b)return[];
+  let t=b.t.replace(/^(A|An|The) /,m=>m.toLowerCase());if(!/[.!?"]$/.test(t))t+=".";return[`And on this day in ${b.y}, ${t}`]}
 $("#hist").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
-  if(b.dataset.hd){if(b.dataset.hd==="r"){delete H.err[mdKey(hDate())];renderHist();return}H.off=b.dataset.hd==="0"?0:H.off+ +b.dataset.hd;H.more={};renderHist();scrollTo(0,0);return}
-  if(b.dataset.hm){H.more[b.dataset.hm]=!H.more[b.dataset.hm];renderHist();return}
-  if(b.dataset.hi){const i=H.list[+b.dataset.hi];if(i)openHist(i)}});
-$("#shc").addEventListener("click",e=>{const b=e.target.closest("[data-hp]");if(!b||!H.open)return;H.open.p=+b.dataset.hp;renderHistSheet()});
+  if(b.dataset.hd){if(b.dataset.hd==="r"){H.err=false;loadHist(true);renderHist();return}H.off=b.dataset.hd==="0"?0:H.off+ +b.dataset.hd;H.more={};renderHist();scrollTo(0,0);return}
+  if(b.dataset.hm){H.more[b.dataset.hm]=!H.more[b.dataset.hm];renderHist()}});
 $("#htz").addEventListener("click",e=>{if(e.target.closest("[data-htz]")){H.off=0;location.hash="#history"}});
 
 /* ---------- read-aloud recap ---------- */
@@ -1346,11 +1368,11 @@ document.addEventListener("visibilitychange",()=>{if(document.visibilityState!==
 const needLive=()=>{const n=Date.now();return Object.values(S.games).flat().some(g=>g.state==="in"||(g.state==="pre"&&g.date-n<20*6e4&&n-g.date<5*36e5))};
 setInterval(()=>{clock();renderHome();renderFoot()},30000);
 setInterval(async()=>{if(S.mode==="live"&&needLive()){await loadLive();S.updated=new Date();render()}},30000);
-setInterval(()=>{loadAll();const t=new Date();delete H.err[mdKey(t)];loadHist(t)},20*6e4);
+setInterval(()=>{loadAll();if(!H.db){H.err=false;loadHist()}},20*6e4);
 setInterval(()=>{if(allPhotos().length>1){S.photo++;renderMsg()}},20000);
 {const t=new Date();t.setHours(28,0,0,0);setTimeout(()=>location.reload(),t-new Date())}
 
-route();clock();renderSnd();loadAll();loadPhotos();loadHist(new Date());
+route();clock();renderSnd();loadAll();loadPhotos();loadHist();
 })();
 </script>
 </body>
