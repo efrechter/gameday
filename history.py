@@ -99,6 +99,59 @@ def fetch(j):
   d = get(f"https://site.api.espn.com/apis/site/v2/sports/{sp}/{lg}/teams/{k}/schedule?season={season}&seasontype={st}")
   return j, d.get("events", [])
 
+RIVAL = {"nyr": "NYI", "nyi": "NYR", "nyy": "NYM", "nym": "NYY"}
+
+def story(k, gid):
+  """Venue, attendance and two or three stars of a crosstown game, from ESPN's box score."""
+  sp, lg, _ = TEAMS[k]
+  d = get(f"https://site.api.espn.com/apis/site/v2/sports/{sp}/{lg}/summary?event={gid}")
+  if not d: return None
+  gi = d.get("gameInfo") or {}
+  comp = ((d.get("header") or {}).get("competitions") or [{}])[0]
+  score = {c["team"]["abbreviation"]: int(float(c.get("score") or 0)) for c in comp.get("competitors", []) if c.get("team")}
+  if len(score) != 2: return None
+  win = max(score, key=score.get) if len(set(score.values())) == 2 else None
+  cands = []
+  for tm in (d.get("boxscore") or {}).get("players", []):
+    ab = tm["team"]["abbreviation"]
+    for grp in tm.get("statistics", []):
+      lab = grp.get("labels") or []
+      gname = grp.get("name") or grp.get("type") or ""
+      for a in grp.get("athletes", []):
+        st = dict(zip(lab, a.get("stats") or []))
+        nm = (a.get("athlete") or {}).get("displayName", "").strip()
+        if not nm: continue
+        num = lambda x: int(float(st.get(x) or 0)) if re.match(r"^-?[\d.]+$", str(st.get(x) or "0")) else 0
+        mine = 1 if ab == win else 0
+        if lg == "nhl":
+          if gname in ("forwards", "defenses"):
+            g, a_ = num("G"), num("A")
+            if g or a_ >= 2:
+              line = (f"{g} goals" if g > 1 else "1 goal" if g else "") + (", " if g and a_ else "") + (f"{a_} assist{'s' if a_ > 1 else ''}" if a_ else "")
+              if g >= 3: line = "Hat trick" + (f", {a_} assist{'s' if a_ > 1 else ''}" if a_ else "")
+              cands.append((g * 3 + a_ * 2 + mine * 2, ab, nm, line))
+          elif gname == "goalies":
+            sv, ga = num("SV"), num("GA")
+            if mine and sv:
+              cands.append((4 + (6 if ga == 0 else 0) + sv / 10, ab, nm, f"Shutout, {sv} saves" if ga == 0 else f"{sv} saves"))
+        else:
+          if gname == "batting":
+            hr, rbi, h = num("HR"), num("RBI"), num("H")
+            if hr or rbi >= 2 or h >= 3:
+              bits = ([f"{hr} HR" if hr > 1 else "HR"] if hr else []) + ([f"{rbi} RBI"] if rbi else []) + ([f"{h} hits"] if h >= 3 and not hr else [])
+              cands.append((hr * 4 + rbi * 1.5 + h + mine * 2, ab, nm, ", ".join(bits)))
+          elif gname == "pitching":
+            dec = " ".join(n.get("text", "") for n in (a.get("notes") or []) if n.get("type") == "pitchingDecision")
+            ip = st.get("IP", "0"); er = num("ER"); kk = num("K")
+            if dec.startswith("W"):
+              cands.append((5 + float(ip or 0) / 2, ab, nm, f"Win, {ip} IP, {er} ER" + (f", {kk} K" if kk >= 6 else "")))
+            elif dec.startswith("S"):
+              cands.append((3, ab, nm, "Save"))
+  cands.sort(key=lambda c: -c[0])
+  stars = [[c[1], c[2], c[3]] for c in cands[:3]]
+  v = (gi.get("venue") or {}).get("fullName", "")
+  return {"v": re.sub(r"\s+", " ", v).strip(), "a": int(gi.get("attendance") or 0), "s": stars}
+
 def clean(s): return re.sub(r"\s+", " ", s or "").strip()
 
 def round_name(lg, conf, ev, idx):
@@ -167,7 +220,8 @@ def build():
           last["c"] = -1
     for g in games:
       rows.append([g["dt"].strftime("%m-%d"), g["dt"].year, k, g["o"], g["on"], g["ms"], g["ts"], g["h"], g["x"],
-                   g.get("p", ""), g.get("n", 0), g.get("s", ""), g.get("c", 0)])
+                   g.get("p", ""), g.get("n", 0), g.get("s", ""), g.get("c", 0),
+                   g["ev"]["id"] if g["o"] == RIVAL[k] else ""])
   rows.sort(key=lambda r: (r[0], r[1], r[2]))
   by = {}
   for r in rows: by.setdefault(r[0], []).append(r[1:])
@@ -176,12 +230,23 @@ def build():
     d, k, text = m[0], m[1], m[2]
     vs = m[5] if len(m) > 5 else ""
     moments.setdefault(d[5:], []).append([int(d[:4]), k, text, vs])
-  import history_people
-  born, facts = history_people.people_data(lambda m: print(m, file=sys.stderr, flush=True))
+  ids = sorted({(r[2], r[13]) for r in rows if r[13]}, key=lambda x: x[1])
+  stories = {}
+  with ThreadPoolExecutor(6) as ex:
+    for gid, st in ex.map(lambda x: (x[1], story(x[0], x[1])), ids):
+      if st: stories[gid] = st
+  print(len(stories), "crosstown box scores", file=sys.stderr)
+  out = os.path.join(os.path.dirname(os.path.abspath(__file__)), "history.json")
+  if "--keep-people" in sys.argv and os.path.exists(out):
+    old = json.load(open(out)); born, facts = old.get("born", {}), old.get("facts", {})
+  else:
+    import history_people
+    born, facts = history_people.people_data(lambda m: print(m, file=sys.stderr, flush=True))
   return {"built": NOW.strftime("%Y-%m-%d"), "from": {"mlb": 1993, "nhl": 1994},
           "born_cols": ["year", "team", "name", "years with team", "alive", "commons image", "score"], "born": born,
           "facts_cols": ["year", "team", "kind", "text", "commons image"], "facts": facts,
-          "cols": ["year", "team", "opp", "oppName", "teamScore", "oppScore", "home", "extra", "round", "game", "series", "clinch"],
+          "cols": ["year", "team", "opp", "oppName", "teamScore", "oppScore", "home", "extra", "round", "game", "series", "clinch", "espnId (crosstown games only)"],
+          "story_cols": "v venue, a attendance, s stars [team, player, line]", "stories": stories,
           "days": by, "moments": moments}, len(rows)
 
 MONTHS = "January February March April May June July August September October November December".split()
