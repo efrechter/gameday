@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-22f";
+var GD_V="12-22g";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22f)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-22g)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -356,6 +356,11 @@ tr.me .rk{color:#fff}
 @media(hover:hover){.zn:hover{background:rgba(255,201,60,.28)}}
 .zn:focus-visible{background:rgba(255,201,60,.28);outline:none}
 .zn:disabled{cursor:default;background:transparent}
+.ice2.keep .net{box-shadow:0 0 0 4px rgba(0,56,168,.25)}
+.ice2.keep .zn{cursor:pointer}
+@media(hover:hover){.ice2.keep .zn:hover{background:rgba(0,56,168,.16)}}
+.shm small{display:block;font:600 17px Barlow,sans-serif;color:var(--mute);margin-top:2px}
+.shgm{display:inline-flex;align-items:center;margin:0}.shgm button{padding:8px 18px;font-size:20px}.shgm button[aria-pressed=true]{background:var(--pan);color:var(--ink);box-shadow:0 1px 3px rgba(15,26,44,.15)}.shgm>span{font-weight:700;color:var(--mute);padding:0 10px 0 12px}
 .gk{position:absolute;z-index:2;left:50%;bottom:0;width:30%;height:88%;transform:translateX(-50%);transition:transform .32s cubic-bezier(.2,.9,.3,1.2);pointer-events:none}
 .gk .bd{position:absolute;left:18%;right:18%;top:20%;bottom:30%;background:var(--gc);border-radius:22px 22px 10px 10px;border:3px solid var(--ga)}
 .gk .hd{position:absolute;left:50%;top:0;width:30%;aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:#f4f4f4;border:3px solid var(--gc);box-shadow:inset 0 -8px 0 rgba(0,0,0,.15)}
@@ -364,7 +369,7 @@ tr.me .rk{color:#fff}
 .gk .gl{position:absolute;top:34%;width:26%;aspect-ratio:1;background:#fff;border:3px solid var(--gc);border-radius:10px}
 .gk .gl.a{left:0}.gk .gl.b{right:0}
 .pkk{position:absolute;z-index:4;left:50%;bottom:28px;width:44px;height:18px;margin-left:-22px;border-radius:50%;background:#111;box-shadow:0 4px 0 #000;transition:transform .45s cubic-bezier(.3,.7,.3,1);pointer-events:none}
-.shb{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}
+.shb{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;margin-top:16px}
 .shw{text-align:center;color:var(--mute);margin-top:10px}
 </style>
 <section id="v-games" hidden>
@@ -1080,7 +1085,8 @@ $("#gpick").addEventListener("click",e=>{const b=e.target.closest("[data-pick]")
 setInterval(async()=>{if(S.view==="games"&&(S.game||"pick")==="pick"){await loadToday();renderPick()}},60000);
 
 /* ---------- games: Shootout ---------- */
-const SH={shots:[[],[]],busy:false,msg:""};
+const SH={shots:[[],[]],busy:false,msg:"",dive:null,gm:(()=>{try{return localStorage.getItem("gd-shgk")||"p"}catch(e){return"p"}})()};
+const ZN=["top left","top middle","top right","low left","low middle","low right"];
 const shTeam=i=>{const P=CONFIG.people[i];return TEAMS[P.teams.find(k=>TEAMS[k].league==="nhl")||P.teams[0]]};
 const shKey=i=>{const P=CONFIG.people[i];return P.teams.find(k=>TEAMS[k].league==="nhl")||P.teams[0]};
 const goals=i=>SH.shots[i].filter(x=>x==="g").length;
@@ -1089,20 +1095,20 @@ function shWinner(){const g0=goals(0),g1=goals(1),n0=SH.shots[0].length,n1=SH.sh
   if(n0<=5&&n1<=5){if(g0+(5-n0)<g1)return 1;if(g1+(5-n1)<g0)return 0;if(n0===5&&n1===5&&g0!==g1)return g0>g1?0:1;return null}
   if(n0===n1&&g0!==g1)return g0>g1?0:1;return null}
 const SHW=()=>{try{return JSON.parse(localStorage.getItem("gd-shoot"))||[0,0]}catch(e){return[0,0]}};
-function renderShoot(){const P=CONFIG.people,t=shTurn(),win=shWinner(),wins=SHW(),shooter=t,goalieT=shTeam(1-t);
+function renderShoot(){const P=CONFIG.people,t=shTurn(),win=shWinner(),wins=SHW(),shooter=t,goalieT=shTeam(1-t),keep=win==null&&SH.gm==="p"&&SH.dive==null;
   const dots=i=>{const n=Math.max(5,SH.shots[0].length,SH.shots[1].length);return`<span class="sdots">${Array.from({length:n},(_,j)=>`<i class="${SH.shots[i][j]==="g"?"g":SH.shots[i][j]?"m":""}"></i>`).join("")}</span>`};
-  const side=i=>`<div class="shp${win==null&&t===i?" on":""}">${logoH(teamLogo(shKey(i)),shTeam(i).abbr,1)}<div><b>${esc(P[i].name)}</b>${dots(i)}</div></div>`;
-  const msg=SH.msg||(win!=null?"":`${esc(P[shooter].name)}, pick your shot`);
+  const side=i=>`<div class="shp${win==null&&(keep?1-t:t)===i?" on":""}">${logoH(teamLogo(shKey(i)),shTeam(i).abbr,1)}<div><b>${esc(P[i].name)}</b>${dots(i)}</div></div>`;
+  const msg=SH.msg||(win!=null?"":keep?`🥅 ${esc(P[1-t].name)} in goal: pick where to dive <small>${esc(P[t].name)}, look away!</small>`:SH.gm==="p"?`${esc(P[1-t].name)} is set. ${esc(P[shooter].name)}, pick your shot`:`${esc(P[shooter].name)}, pick your shot`);
   $("#gshoot").innerHTML=`<div class="sho"><div class="shs">${side(0)}<div class="shc">${goals(0)} – ${goals(1)}</div>${side(1)}</div>
     <p class="shm" id="shm" aria-live="polite">${win!=null?`${esc(P[win].name)} wins the shootout ${Math.max(goals(0),goals(1))}–${Math.min(goals(0),goals(1))}!`:msg}</p>
-    <div class="ice2"><div class="net">${[0,1,2,3,4,5].map(z=>`<button class="zn" data-z="${z}" aria-label="Shoot ${["top left","top middle","top right","low left","low middle","low right"][z]}"${win!=null||SH.busy?" disabled":""}></button>`).join("")}
+    <div class="ice2${keep?" keep":""}"><div class="net">${[0,1,2,3,4,5].map(z=>`<button class="zn" data-z="${z}" aria-label="${keep?"Dive":"Shoot"} ${ZN[z]}"${win!=null||SH.busy?" disabled":""}></button>`).join("")}
       <div class="gk" id="gk" style="--gc:${goalieT.c1};--ga:${goalieT.c2}"><i class="gl a"></i><i class="gl b"></i><i class="bd"></i><i class="hd"></i><i class="pd a"></i><i class="pd b"></i></div></div><i class="pkk" id="pk"></i></div>
-    <div class="shb"><button class="btn${win!=null?" dark":""}" id="shNew">${win!=null?"Play again":"Start over"}</button></div>
+    <div class="shb"><div class="seg shgm" role="group" aria-label="Goalie"><span>Goalie</span>${[["p","You pick"],["c","Computer"]].map(([v,l])=>`<button data-gm="${v}" aria-pressed="${SH.gm===v}">${l}</button>`).join("")}</div><button class="btn${win!=null?" dark":""}" id="shNew">${win!=null?"Play again":"Start over"}</button></div>
     <p class="shw">Shootouts won: ${esc(P[0].name)} ${wins[0]} · ${esc(P[1].name)} ${wins[1]}</p></div>`}
 function shoot(z){if(SH.busy||shWinner()!=null)return;SH.busy=true;const t=shTurn(),net=$(".net"),pk=$("#pk"),gk=$("#gk"),box=$(".ice2");
-  const col=z%3,row=z<3?0:1,gz=Math.floor(Math.random()*6),gc=gz%3,gr=gz<3?0:1;
+  const col=z%3,row=z<3?0:1,gz=SH.dive!=null?SH.dive:Math.floor(Math.random()*6),gc=gz%3,gr=gz<3?0:1;SH.dive=null;
   const post=(z===0||z===2)&&Math.random()<.12;
-  const save=!post&&(gz===z||(gc===col&&Math.random()<.5)||(gr===row&&Math.abs(gc-col)===1&&Math.random()<.25));
+  const save=!post&&((gz===z&&Math.random()<.9)||(gc===col&&gz!==z&&Math.random()<.4)||(gr===row&&Math.abs(gc-col)===1&&Math.random()<.15));
   const nb=net.getBoundingClientRect(),bb=box.getBoundingClientRect(),pb=pk.getBoundingClientRect();
   const tx=nb.left+nb.width*(col*2+1)/6-(pb.left+pb.width/2),ty=nb.top+nb.height*(row*2+1)/4-(pb.top+pb.height/2);
   gk.style.transform=`translateX(calc(-50% + ${(gc-1)*95}%)) translateY(${gr?"8%":"-6%"}) rotate(${(gc-1)*(gr?-14:-24)}deg)`;
@@ -1111,8 +1117,10 @@ function shoot(z){if(SH.busy||shWinner()!=null)return;SH.busy=true;const t=shTur
     if(!save&&!post)playSound(true);
     const w=shWinner();if(w!=null){const s=SHW();s[w]++;try{localStorage.setItem("gd-shoot",JSON.stringify(s))}catch(x){}SH.msg=""}
     renderShoot();setTimeout(()=>{SH.busy=false;if(shWinner()==null)SH.msg="";renderShoot()},1300)},520)}
-$("#gshoot").addEventListener("click",e=>{const z=e.target.closest(".zn");if(z){shoot(+z.dataset.z);return}
-  if(e.target.closest("#shNew")){SH.shots=[[],[]];SH.msg="";SH.busy=false;renderShoot()}});
+$("#gshoot").addEventListener("click",e=>{const z=e.target.closest(".zn");
+  if(z){if(SH.busy||shWinner()!=null)return;if(SH.gm==="p"&&SH.dive==null){SH.dive=+z.dataset.z;SH.msg="";renderShoot();return}shoot(+z.dataset.z);return}
+  const gm=e.target.closest("[data-gm]");if(gm){if(SH.busy)return;SH.gm=gm.dataset.gm;SH.dive=null;try{localStorage.setItem("gd-shgk",SH.gm)}catch(x){}renderShoot();return}
+  if(e.target.closest("#shNew")){SH.shots=[[],[]];SH.msg="";SH.busy=false;SH.dive=null;renderShoot()}});
 function renderGames(){const g=S.game||"pick";if(g==="pick"&&(!S.todayAt||Date.now()-S.todayAt>60000||S.todayDay!==ymd(new Date()))){loadToday().then(()=>{if(S.view==="games")renderPick()})}document.querySelectorAll(".gseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.g===g));
   $("#gpick").hidden=g!=="pick";$("#gshoot").hidden=g!=="shoot";if(g==="pick")renderPick();else if(!SH.busy)renderShoot()}
 $(".gseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.game=b.dataset.g;renderGames()});
