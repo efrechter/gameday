@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-25d";
+var GD_V="12-25e";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25d)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25e)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -1297,17 +1297,18 @@ const running=()=>!!AC&&AC.state==="running";
 function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!=="running")AC.resume().then(renderSnd,()=>{})}catch(e){}}
 function renderSnd(){if(!SET.sound)S.sndOn=false;const b=$("#snd"),on=!!S.sndOn;b.setAttribute("aria-pressed",on);b.classList.remove("lock");
   b.querySelector("span").textContent=on?"Sound on":"Sound off"}
-function playGift(){if(!SET.sound||!running())return;const A=AC,t0=A.currentTime+.04,out=A.createGain();out.gain.value=.55;out.connect(A.destination);
-  const nb=A.createBuffer(1,A.sampleRate*.5,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
-  const noise=(t,f,q,dur,v)=>{const n=A.createBufferSource(),bp=A.createBiquadFilter(),g=A.createGain();n.buffer=nb;bp.type="bandpass";bp.frequency.value=f;bp.Q.value=q;
-    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(bp);bp.connect(g);g.connect(out);n.start(t);n.stop(t+dur+.02)};
-  const bell=(t,f,v,dur)=>{for(const[m,a]of[[1,1],[2.76,.32],[5.4,.12]]){const o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.value=f*m;
-    g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*a,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur/m**.5);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.05)}};
-  noise(t0,900,.8,.12,.9);                                   // paper "pop"
-  [1047,1319,1568,2093,2637].forEach((f,i)=>bell(t0+.05+i*.07,f,.16,1.3)); // sparkle
-  for(let i=0;i<12;i++){const t=t0+.1+i*.1;noise(t,7200,2.5,.09,i%2?.22:.38);bell(t,5200+(i%3)*700,.025,.15)} // sleigh bells
-  const b=.24,E=659,G=784,C=523,D=587;let t=t0+1.05;      // "Jingle Bells" opening (traditional)
-  for(const[f,d]of[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4]]){bell(t,f,.22,Math.max(.6,d*b*2.2));if(d>=2)noise(t,7200,2.5,.08,.18);t+=d*b}}
+function playGift(){if(!SET.sound||!running())return;const A=AC,t0=A.currentTime+.05,out=A.createGain();out.gain.value=.6;out.connect(A.destination);
+  const nb=A.createBuffer(1,A.sampleRate*.3,A.sampleRate),nd=nb.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+  const ping=(t,f,v,dur)=>{const o=A.createOscillator(),g=A.createGain();o.type="sine";o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(out);o.start(t);o.stop(t+dur+.02)};
+  const jingle=(t,v)=>{const n=A.createBufferSource(),hp=A.createBiquadFilter(),g=A.createGain();n.buffer=nb;hp.type="highpass";hp.frequency.value=6500;
+      g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v*.5,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.16);n.connect(hp);hp.connect(g);g.connect(out);n.start(t);n.stop(t+.2);
+    for(let i=0;i<9;i++)ping(t+Math.random()*.07,3200+Math.random()*6000,v*.18,.05+Math.random()*.12)};   // sleigh bells: many tiny metal pings
+  const box=(t,f,v,dur)=>{for(const[m,a]of[[1,1],[2,.3],[3,.1],[4,.16]])ping(t,f*m,v*a,dur/(m>1?1.6:1))};   // music-box / celesta tone
+  const b=.2,C=523,D=587,E=659,F=698,G=784;let t=t0;    // "Jingle Bells" chorus (traditional)
+  const mel=[[E,1],[E,1],[E,2],[E,1],[E,1],[E,2],[E,1],[G,1],[C,1.5],[D,.5],[E,4],
+             [F,1],[F,1],[F,1.5],[F,.5],[F,1],[E,1],[E,1],[E,.5],[E,.5],[E,1],[D,1],[D,1],[E,1],[D,2],[G,2]];
+  let total=0;for(const[f,d]of mel){box(t,f,.24,Math.max(.5,d*b*2.4));t+=d*b;total+=d}
+  for(let i=0;i<total;i+=2)jingle(t0+i*b,i%8===0?.9:.6)}
 function playSound(horn){if(!SET.sound||!S.sndOn||!running())return;const t0=AC.currentTime+.05,out=AC.createGain();out.gain.value=.7;out.connect(AC.destination);
   if(horn){for(const[st,dur]of[[0,1.5],[1.8,2.6]]){const g=AC.createGain(),f=AC.createBiquadFilter();f.type="lowpass";f.frequency.value=1100;g.connect(f);f.connect(out);
       g.gain.setValueAtTime(0,t0+st);g.gain.linearRampToValueAtTime(.3,t0+st+.08);g.gain.setValueAtTime(.3,t0+st+dur-.3);g.gain.linearRampToValueAtTime(0,t0+st+dur);
