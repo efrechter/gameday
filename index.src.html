@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-25b";
+var GD_V="12-25c";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25b)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25c)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -1513,7 +1513,7 @@ function openXmas(){const el=$("#xm");if(el.classList.contains("open"))return;el
     h+=`<i class="xcf" style="background:${cols[i%cols.length]};--x:calc(-50% + ${(Math.cos(a)*r).toFixed(0)}px);--y:calc(-50% + ${(Math.sin(a)*r-80).toFixed(0)}px);--r:${(Math.random()*720-360).toFixed(0)}deg;animation-delay:${(Math.random()*.15).toFixed(2)}s"></i>`}
   el.insertAdjacentHTML("beforeend",h);
   setTimeout(()=>el.classList.add("show"),700);setTimeout(()=>el.querySelectorAll(".xcf").forEach(x=>x.remove()),2600)}
-function closeXmas(){const el=$("#xm");el.hidden=true;el.innerHTML="";el.className="xm";try{localStorage.setItem("gd-xmas","1")}catch(e){}lastTouch=Date.now()}
+function closeXmas(){const el=$("#xm");el.hidden=true;el.innerHTML="";el.className="xm";try{localStorage.setItem("gd-xmas","1")}catch(e){}lastTouch=Date.now();if(location.hash!=="#home")location.hash="#home";else route();scrollTo(0,0)}
 $("#xm").addEventListener("click",e=>{if(e.target.closest("#xOpen"))openXmas();else if(e.target.closest("#xGo"))closeXmas()});
 
 /* ---------- read-aloud recap ---------- */
