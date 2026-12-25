@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-25g";
+var GD_V="12-25h";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25g)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25h)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -1003,10 +1003,8 @@ function bragH(){const T=tallies(),P=CONFIG.people,tot=[0,1].map(i=>T.reduce((a,
     ${T.filter(t=>t.list.length).map(t=>`<div class="br"><small>${t.name} · ${t.label}</small><b>${t.list.length?lead(t.w):"No games yet"}</b>
       <span class="chips">${t.list.map(({g,wk})=>{const W=TEAMS[wk],hi=Math.max(+g.my,+g.their),lo=Math.min(+g.my,+g.their);return`<i style="background:${W.c1};border-color:${W.c2}">${g.date.getMonth()+1}/${g.date.getDate()} ${W.abbr} ${hi}–${lo}</i>`}).join("")}</span></div>`).join("")}</div>`}
 function renderMsg(){
-  const ph=allPhotos();
-  if(!SET.message&&!ph.length)return setHTML($("#msg"),"");
-  const p=ph.length?ph[S.photo%ph.length]:"";
-  setHTML($("#msg"),`<div class="msg">${p?`<img src="${esc(p)}" alt="">`:""}<div><p>${esc(SET.message)}</p>${SET.messageFrom?`<span>${esc(SET.messageFrom)}</span>`:""}</div></div>`)}
+  if(!SET.message)return setHTML($("#msg"),"");
+  setHTML($("#msg"),`<div class="msg"><div><p>${esc(SET.message)}</p>${SET.messageFrom?`<span>${esc(SET.messageFrom)}</span>`:""}</div></div>`)}
 function renderHome(){
   if(S.mode==="loading")return;
   renderMsg();renderRival();
@@ -1312,7 +1310,7 @@ function renderSettings(){
     <label class="fld"><span>Message</span><textarea data-s="message" maxlength="200">${esc(SET.message)}</textarea></label>
     <label class="fld"><span>Signed <small>(optional)</small></span><input type="text" data-s="messageFrom" value="${esc(SET.messageFrom)}" maxlength="60" autocomplete="off"></label>
     <p>The same message appears on the Christmas welcome screen, which shows once the first time the app opens.</p><button class="btn" data-act="xmas">Show the Christmas welcome</button></div>
-  <div class="grp"><h3>Photos</h3><p>Shown beside the message and in the photo frame. They're saved on this iPad only.</p>
+  <div class="grp"><h3>Photos</h3><p>Shown only in the photo frame, the slideshow that starts when the iPad sits untouched. They're saved on this iPad only.</p>
     ${ph.length?`<div class="ph">${ph.map(p=>`<div><img src="${esc(p.url)}" alt=""><button data-del="${p.id}" aria-label="Remove photo">×</button></div>`).join("")}</div>`:""}
     <div class="btns"><label class="btn dark">Add photos<input type="file" id="addPh" accept="image/*" multiple hidden></label></div><p id="phStatus" class="mute" aria-live="polite"></p></div>
   <div class="grp"><h3>Game night</h3>
@@ -1854,7 +1852,6 @@ const needLive=()=>{const n=Date.now();return Object.values(S.games).flat().some
 setInterval(()=>{clock();renderHome();renderFoot()},30000);
 setInterval(async()=>{if(S.mode==="live"&&needLive()){await loadLive();S.updated=new Date();render()}},30000);
 setInterval(()=>{loadAll();if(!H.db){H.err=false;loadHist()}},20*6e4);
-setInterval(()=>{if(allPhotos().length>1){S.photo++;renderMsg()}},20000);
 {const t=new Date();t.setHours(28,0,0,0);setTimeout(()=>location.reload(),t-new Date())}
 
 route();clock();renderSnd();loadAll();loadPhotos();loadHist();
