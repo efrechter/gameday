@@ -58,7 +58,7 @@ html.night #bgx .dmd::after{background:#132219}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <script>
-var GD_V="12-25e";
+var GD_V="12-25g";
 function gdShow(msg){var b=document.getElementById("board");if(b&&/Loading schedules/.test(b.textContent))b.innerHTML='<p class="wait">'+msg+' <small>(version '+GD_V+')</small></p>';}
 window.onerror=function(m,src,l){gdShow("The app hit a problem while starting: "+String(m).replace(/</g,"&lt;")+" (line "+l+").");};
 setTimeout(function(){gdShow("Still loading after 15 seconds. The app did not start properly.");},15000);
@@ -199,7 +199,7 @@ html.night .card{border:1px solid var(--line);box-shadow:none}
 <section id="v-home">
   <div id="msg"></div>
   <div id="rival"></div>
-  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25e)</small></p></div>
+  <div class="board" id="board"><p class="wait">Loading schedules… <small>(version 12-25g)</small></p></div>
   <div id="htz"></div>
 </section>
 
@@ -373,8 +373,9 @@ tr.me .rk{color:#fff}
 .shw{text-align:center;color:var(--mute);margin-top:10px}
 </style>
 <section id="v-games" hidden>
-  <div class="seg gseg" role="tablist" aria-label="Games"><button role="tab" data-g="pick" aria-selected="true">Call it</button><button role="tab" data-g="shoot" aria-selected="false">Shootout</button></div>
+  <div class="seg gseg" role="tablist" aria-label="Games"><button role="tab" data-g="pick" aria-selected="true">Call it</button><button role="tab" data-g="quiz" aria-selected="false">Daily question</button><button role="tab" data-g="shoot" aria-selected="false">Shootout</button></div>
   <div id="gpick"></div>
+  <div id="gquiz" hidden></div>
   <div id="gshoot" hidden></div>
 </section>
 
@@ -388,6 +389,45 @@ tr.me .rk{color:#fff}
 .hdn .tdy{font-size:17px;font-weight:600;padding:0 16px;margin-left:auto}
 .hnone{font-size:19px;color:var(--mute);margin:4px 0 24px}
 .hsec{font:800 30px "Barlow Condensed",sans-serif;margin:6px 0 12px}
+/* daily question */
+.qzi{margin:-6px 0 14px;color:var(--mute);font-weight:600}
+.qzg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.qz{background:var(--pan);border:1px solid var(--line);border-radius:20px;box-shadow:var(--sh);overflow:hidden}
+.qzh{display:flex;align-items:center;gap:12px;padding:12px 16px;color:#fff;background:#223;background:var(--c);border-bottom:5px solid var(--c2)}
+.qzh .lg{width:52px;height:52px}.qzh b{display:block;font:800 26px/1 "Barlow Condensed",sans-serif}.qzh small{font-weight:600;opacity:.9}
+.qzb{padding:16px}
+.qzq{margin:0 0 12px;font:700 23px/1.3 Barlow,sans-serif}
+.qz blockquote{margin:0 0 14px;padding:10px 14px;border-left:5px solid var(--c);background:var(--soft);border-radius:0 12px 12px 0;font:600 19px/1.35 Barlow,sans-serif}
+.qzo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.qzo button{min-height:64px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:700 19px/1.2 Barlow,sans-serif;cursor:pointer}
+@media(hover:hover){.qzo button:not(:disabled):hover{border-color:var(--c)}}
+.qzo button.ok{background:#dcfce7;border-color:#16a34a;color:#14532d}
+.qzo button.no{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.qzo button.dim{opacity:.5}
+html.night .qzo button.ok{background:#14532d;color:#dcfce7}html.night .qzo button.no{background:#7f1d1d;color:#fee2e2}
+.qzr{margin-top:14px;padding:12px 14px;border-radius:14px;font:500 18px/1.4 Barlow,sans-serif;background:var(--soft)}
+.qzr.ok{background:#f0fdf4}.qzr.no{background:#fef2f2}
+html.night .qzr.ok,html.night .qzr.no{background:var(--soft)}
+.qzr small{display:block;margin-top:6px;color:var(--mute);font-weight:600}
+.qzt{display:flex;flex-wrap:wrap;gap:6px 16px;padding:10px 16px;border-top:1px solid var(--line);font-weight:700;color:var(--mute)}
+.qzw{text-align:center;font:800 30px "Barlow Condensed",sans-serif;margin:18px 0 0}
+@media(max-width:760px){.qzg{grid-template-columns:minmax(0,1fr)}}
+/* starting lineups */
+.lup{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lup>div{background:var(--soft);border-radius:14px;padding:12px 14px}
+.lup h5{display:flex;align-items:center;gap:8px;margin:0 0 10px;font:800 20px "Barlow Condensed",sans-serif}.lup h5 .lg{width:28px;height:28px}
+.lug{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.lug .shd{width:56px;height:56px}
+.lug span{display:grid;gap:1px}.lug b{font:700 18px Barlow,sans-serif}.lug small{color:var(--mute);font-weight:600}
+.lus{justify-self:start;font-style:normal;font:700 12px Barlow,sans-serif;text-transform:uppercase;letter-spacing:.05em;padding:2px 8px;border-radius:99px;background:#fff3cd;color:#7a5600}
+.lus.ok{background:#dcfce7;color:#166534}
+.lbo{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:3px}
+.lbo li{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:5px 6px;border-radius:8px;background:var(--pan)}
+.lbo i{font-style:normal;font:800 18px "Barlow Condensed",sans-serif;color:var(--mute);text-align:center}
+.lbo b{font-weight:700}.lbo span{color:var(--mute);font-weight:700;font-size:14px}
+.lun{margin:6px 0 0;font-weight:600;font-size:16px;color:var(--mute)}.lun b{color:var(--ink)}
+.lun.on{color:#166534}.lun.on span{font-size:13px;text-decoration:underline;margin-left:4px}
+@media(max-width:600px){.lup{grid-template-columns:minmax(0,1fr)}}
 /* stats tab */
 .stp{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
 .stp button{display:flex;align-items:center;gap:10px;min-height:56px;padding:6px 16px 6px 6px;border-radius:16px;border:2px solid var(--line);background:var(--pan);font:700 20px "Barlow Condensed",sans-serif;color:var(--ink);box-shadow:var(--sh)}
@@ -799,10 +839,23 @@ function normDetail(s){
   if(pr&&pr.awayTeam&&pr.awayTeam.gameProjection!=null&&pr.homeTeam&&pr.homeTeam.gameProjection!=null){const a=+pr.awayTeam.gameProjection,h=+pr.homeTeam.gameProjection;if(a+h>0)win={away:100*a/(a+h),src:"ESPN matchup predictor"}}
   else if(pc&&pc.awayTeamOdds&&pc.homeTeamOdds&&pc.awayTeamOdds.moneyLine&&pc.homeTeamOdds.moneyLine){const imp=m=>m<0?-m/(-m+100):100/(m+100),a=imp(+pc.awayTeamOdds.moneyLine),h=imp(+pc.homeTeamOdds.moneyLine);win={away:100*a/(a+h),src:`Based on ${(pc.provider&&pc.provider.name)||"sportsbook"} odds`}}
   const tix=(((s.ticketsInfo||{}).tickets)||[]).filter(t=>t.type==="event").map(t=>({name:t.ticketName||"",link:t.ticketLink||""}));
-  return{inj,form,lead,win,tix,state:st.state,teams,box,scoring,stars:((c.status&&c.status.featuredAthletes)||[]).map(a=>({label:a.displayName||a.name,name:a.athlete&&a.athlete.shortName})).filter(a=>a.name),
+  const lu={},LU=ab=>lu[ab]||(lu[ab]={}),hs=a=>(a&&a.headshot&&a.headshot.href)||"";
+  for(const r of s.rosters||[]){const ab=((r.team||{}).abbreviation||"").toUpperCase(),seen={},bat=[];
+    for(const p of r.roster||[])if(p.starter&&p.batOrder&&!seen[p.batOrder]){seen[p.batOrder]=1;bat.push({n:p.batOrder,name:(p.athlete||{}).displayName||"",pos:(p.position||{}).abbreviation||""})}
+    if(bat.length)LU(ab).bat=bat.sort((a,b)=>a.n-b.n)}
+  for(const x of c.competitors||[])for(const p of x.probables||[]){const a=p.athlete||{};if(!a.displayName)continue;const cat=((p.statistics||{}).splits||{}).categories||[],gv=n=>(cat.find(z=>z.abbreviation===n)||{}).displayValue;
+    LU(tm(x)).sp={name:a.displayName,img:hs(a),line:[gv("W")!=null&&gv("L")!=null?`${gv("W")}–${gv("L")}`:"",gv("ERA")?gv("ERA")+" ERA":""].filter(Boolean).join(" · ")}}
+  const gl={};for(const side of["homeTeam","awayTeam"]){const g=(s.goalies||{})[side];if(!g)continue;const ab=byId[g.teamId];if(!ab)continue;
+    gl[ab]=(g.athletes||[]).map(a=>{const v={};for(const x of a.statistics||[])if(!(x.abbreviation in v))v[x.abbreviation]=x.displayValue;return{id:String(a.id),name:a.displayName||"",img:hs(a),v}})}
+  return{lu,gl,inj,form,lead,win,tix,state:st.state,teams,box,scoring,stars:((c.status&&c.status.featuredAthletes)||[]).map(a=>({label:a.displayName||a.name,name:a.athlete&&a.athlete.shortName})).filter(a=>a.name),
     venue:(s.gameInfo&&s.gameInfo.venue&&s.gameInfo.venue.fullName)||"",series:ser?ser.summary:""}}
 async function getDetail(g){const t=TEAMS[g.key];
-  try{S.det[g.id]=normDetail(await getJSON(`${API}site/v2/sports/${t.sport}/${t.league}/summary?event=${g.id}`))}catch(e){}
+  try{const d=normDetail(await getJSON(`${API}site/v2/sports/${t.sport}/${t.league}/summary?event=${g.id}`));
+    if(t.league==="nhl"&&d.state==="pre")try{const dt=g.date,ds=`${dt.getFullYear()}${String(dt.getMonth()+1).padStart(2,"0")}${String(dt.getDate()).padStart(2,"0")}`,
+      sb=await getJSON(`${API}site/v2/sports/hockey/nhl/scoreboard?dates=${ds}`),ev=(sb.events||[]).find(e=>String(e.id)===String(g.id));
+      d.gp={};for(const x of((ev&&ev.competitions&&ev.competitions[0].competitors)||[]))for(const p of x.probables||[])if(p.athlete){const ab=((x.team||{}).abbreviation||"").toUpperCase(),a=p.athlete;
+        d.gp[ab]={id:String(a.id),name:a.displayName||"",img:(typeof a.headshot==="string"?a.headshot:(a.headshot&&a.headshot.href))||"",st:((p.status||{}).name)||"Expected"}}}catch(e){}
+    S.det[g.id]=d}catch(e){}
   return S.det[g.id]}
 async function loadTeam(key){
   const t=TEAMS[key],out=new Map(),meta={},jobs=[];
@@ -900,13 +953,20 @@ function teamCard(k){
   else if(recent){gid=last.id;body=`<div class="fin"><small>Final${daysTo(last.date)<0?" · last night":""}</small><span class="${won(last)?"w":"l"}">${won(last)?"Win":"Loss"} ${esc(last.my)}–${esc(last.their)}</span> <em>${vs(last)}</em></div>${next?`<p class="last">Next: ${vs(next)} · ${esc(when(next.date))}</p>`:""}`}
   else if(next&&daysTo(next.date)>30)body=`<div class="cdn"><div><small>${t.league==="mlb"?"Opening Day":"Season opener"} ${haH(next)}</small><b>${vs(next)}</b><p>${esc(fDay(next.date))} · ${esc(fTime(next.date))}${next.venue?" · "+esc(next.venue):""}</p></div><div class="tk"><small>Countdown</small><b>${daysTo(next.date)}</b><span>days to go</span></div></div>`;
   else if(next){const n=daysTo(next.date),tp=tParts(next.date);
-    body=`<div class="nxg"><div class="op"><small>Next game ${haH(next)}${next.rival?" · <i>House divided</i>":""}</small><div class="opr">${logoH(L(t.league,next.opp.abbr,next.opp.logo),next.opp.abbr)}<b>${vs(next)}</b></div>${vnH(next)}${tvH(next)}</div><div class="tk${n===0?" now":""}"><small>${esc(dayLbl(next.date))}</small><b>${esc(tp[0])}</b><span>${esc(tp[1])}</span></div></div>`}
+    body=`<div class="nxg"><div class="op"><small>Next game ${haH(next)}${next.rival?" · <i>House divided</i>":""}</small><div class="opr">${logoH(L(t.league,next.opp.abbr,next.opp.logo),next.opp.abbr)}<b>${vs(next)}</b></div>${vnH(next)}${tvH(next)}${n===0?luNote(k,next):""}</div><div class="tk${n===0?" now":""}"><small>${esc(dayLbl(next.date))}</small><b>${esc(tp[0])}</b><span>${esc(tp[1])}</span></div></div>`}
   else if(t.league==="mlb"&&new Date(CONFIG.openingDay+"T12:00")>new Date())
     body=`<div class="cdn"><div><small>Opening Day</small><b>Baseball is back</b></div><div class="tk"><small>Countdown</small><b>${daysTo(new Date(CONFIG.openingDay+"T12:00"))}</b><span>days to go</span></div></div>`;
   else body=`<span class="k">No upcoming games scheduled</span>`;
   const lastH=last&&!live&&!recent?`<p class="last"><small>Last game</small><i class="wl ${won(last)?"w":"l"}">${won(last)?"W":"L"}</i><b>${esc(last.my)}–${esc(last.their)}</b> ${vs(last)} <span>· ${esc(fDay(last.date))}</span></p>`:"";
   const rec=m.record?`<div class="rec">${esc(m.record)}${t.league==="mlb"&&mlbOff()?"<small>last season</small>":""}</div>`:"";
   return`<article class="card${gid?" tap":""}"${gid?` data-gid="${esc(gid)}" data-k="${k}" role="button" tabindex="0"`:""} style="--c1:${t.c1};--c2:${t.c2}"><header><img class="wm" src="${esc(teamLogo(k))}" alt="">${logoH(teamLogo(k),t.abbr,1)}<div class="tt"><h3>${t.name}</h3><small>${esc(OWNER[k])}'s team</small></div>${rec}</header><div class="cb">${body}${lastH}</div></article>`}
+function luNote(k,g){const d=S.det[g.id],t=TEAMS[k];if(!d)return"";
+  if(t.league==="nhl"){const p=(d.gp||{})[t.abbr];return p?`<p class="lun">🥅 In goal: <b>${esc(p.name)}</b>${/confirm/i.test(p.st)?"":" (expected)"}</p>`:""}
+  const x=(d.lu||{})[t.abbr];if(!x)return"";return x.bat?`<p class="lun on">📋 Lineup is out${x.sp?` · <b>${esc(x.sp.name)}</b> pitching`:""} <span>Tap to see</span></p>`:x.sp?`<p class="lun">⚾ Starting: <b>${esc(x.sp.name)}</b></p>`:""}
+async function lineupPoll(){let ch=false;for(const k of Object.keys(TEAMS)){if(SET.hide[k])continue;const{next,live}=nextOf(k);if(live||!next||next.state!=="pre"||daysTo(next.date)!==0)continue;
+    const hrs=(next.date-Date.now())/36e5;if(hrs>10)continue;const before=JSON.stringify((S.det[next.id]||{}).lu||"")+JSON.stringify((S.det[next.id]||{}).gp||"");
+    await getDetail(next);if(JSON.stringify((S.det[next.id]||{}).lu||"")+JSON.stringify((S.det[next.id]||{}).gp||"")!==before)ch=true}
+  if(ch&&S.view==="home")render()}
 const dayLbl=d=>{const n=daysTo(d);return n===0?(d.getHours()>=17?"Tonight":"Today"):n===1?"Tomorrow":n<7?d.toLocaleDateString([],{weekday:"long"}):fDay(d)};
 const tParts=d=>{const s=fTime(d),m=s.match(/^(.*?)\s*([AaPp]\.?\s?[Mm]\.?)$/);return m?[m[1],m[2].toUpperCase()]:[s,""]};
 function rank(k){const{live,next}=nextOf(k);return live?0:next?+next.date:Infinity}
@@ -1043,8 +1103,9 @@ function liveBlock(g){const t=TEAMS[g.key],d=S.det[g.id]||{},b=d.box||{};let x="
 const findGame=(id,k)=>(S.games[k]||[]).find(g=>g.id===id);
 function openGame(id,k){const g=findGame(id,k);if(!g)return;S.open={id,k};renderSheet();$("#sheet").hidden=false;$(".x").focus();
   const d=S.det[id];if(!d||g.state!=="post"||d.state!=="post")getDetail(g).then(()=>{if(S.open&&S.open.id===id)renderSheet()});
-  if(g.state==="pre"&&SET.sgId)sgPrice(g).then(()=>{if(S.open&&S.open.id===id)renderSheet()})}
-function closeSheet(){S.open=null;$("#sheet").hidden=true}
+  if(g.state==="pre"&&SET.sgId)sgPrice(g).then(()=>{if(S.open&&S.open.id===id)renderSheet()});
+  clearInterval(S.luT);if(g.state==="pre")S.luT=setInterval(()=>{if(!S.open||S.open.id!==id){clearInterval(S.luT);return}getDetail(g).then(()=>{if(S.open&&S.open.id===id)renderSheet()})},150000)}
+function closeSheet(){S.open=null;clearInterval(S.luT);$("#sheet").hidden=true}
 function renderSheet(){const{id,k}=S.open,g=findGame(id,k);if(!g)return;const t=TEAMS[k],d=S.det[id],hk=t.league==="nhl",[A,H]=sidesOf(g);
   const rec=ab=>{const x=d&&d.teams.find(z=>z.abbr===ab);return x&&x.record?x.record:""};
   const side=r=>`<div class="mt">${logoH(r.logo,r.abbr,1)}<b>${esc(r.name)}</b><small>${r.own?esc(r.own)+"'s team":esc(rec(r.abbr))}</small></div>`;
@@ -1065,10 +1126,23 @@ function renderSheet(){const{id,k}=S.open,g=findGame(id,k);if(!g)return;const t=
     if(d.scoring.length)h+=`<h4>Scoring</h4>`+d.scoring.map(s=>`<div class="sc"><small>${esc(s.per)}${s.clock?" · "+esc(s.clock):""}</small>${logoH(L(t.league,s.abbr,""),s.abbr)}<span>${esc(hk?s.text.replace(/, assists:.*$/,""):s.text)}</span><b>${esc(s.away)}–${esc(s.home)}</b></div>`).join("");
     else if(g.state==="post")h+=`<h4>Scoring</h4><p class="mute">No scoring.</p>`;
     if(d.stars.length)h+=`<h4>${hk?"Standouts":"Pitchers of record"}</h4><div class="stars">${d.stars.map(s=>`<span>${esc(s.label)}: <b>${esc(s.name)}</b></span>`).join("")}</div>`}
+  if(d&&g.state!=="post")h+=lineupH(g,d,A,H,t);
   if(d&&g.state!=="post")h+=extrasH(g,d,A,H,t);
   if(g.state==="pre"&&d&&(rec(A.abbr)||rec(H.abbr)))h+=`<h4>Records</h4><div class="cmp"><b>${esc(A.abbr)}</b><span>Season record</span><b>${esc(H.abbr)}</b><b>${esc(rec(A.abbr))}</b><span></span><b>${esc(rec(H.abbr))}</b></div>`;
   setHTML($("#shc"),h)}
 
+const luHead=(img,name,c)=>`<span class="shd" style="--c:${c}">${img?`<img src="${esc(img)}" alt="" loading="lazy" onerror="this.parentNode.textContent='${esc((name.match(/\b\w/g)||[]).slice(0,2).join(""))}'">`:esc((name.match(/\b\w/g)||[]).slice(0,2).join(""))}</span>`;
+function lineupH(g,d,A,H,t){const hk=t.league==="nhl",col=r=>{const k=BYABBR[r.abbr];return k?TEAMS[k].c1:"#6b7487"},lu=d.lu||{};
+  if(hk){const gp=d.gp||{},any=[A,H].some(r=>gp[r.abbr]);if(g.state!=="pre"&&!any)return"";
+    return`<h4>Starting goalies</h4><div class="lup">${[A,H].map(r=>{const p=gp[r.abbr],c=col(r);if(!p)return`<div><h5>${logoH(r.logo,r.abbr)}${esc(r.name)}</h5><p class="mute">Not announced yet</p></div>`;
+      const st=((d.gl||{})[r.abbr]||[]).find(x=>x.id===p.id),v=st?st.v:{},line=[v.WINS!=null?`${v.WINS}–${v.L}${v.OTL!=null?"–"+v.OTL:""}`:"",v["SV%"]?v["SV%"]+" SV%":"",v.GAA?v.GAA+" GAA":""].filter(Boolean).join(" · ");
+      return`<div><h5>${logoH(r.logo,r.abbr)}${esc(r.name)}</h5><div class="lug">${luHead(p.img,p.name,c)}<span><b>${esc(p.name)}</b><i class="lus${/confirm/i.test(p.st)?" ok":""}">${esc(/confirm/i.test(p.st)?"Confirmed":"Expected")}</i>${line?`<small>${esc(line)}</small>`:""}</span></div></div>`}).join("")}</div>
+      ${any?"":`<p class="src">Starting goalies are usually announced the morning of the game. This page checks again on its own.</p>`}`}
+  const anyBat=[A,H].some(r=>lu[r.abbr]&&lu[r.abbr].bat),anySp=[A,H].some(r=>lu[r.abbr]&&lu[r.abbr].sp);if(!anyBat&&!anySp&&g.state!=="pre")return"";
+  return`<h4>Starting lineups</h4><div class="lup">${[A,H].map(r=>{const x=lu[r.abbr]||{},c=col(r);
+    return`<div><h5>${logoH(r.logo,r.abbr)}${esc(r.name)}</h5>${x.sp?`<div class="lug">${luHead(x.sp.img,x.sp.name,c)}<span><small>Starting pitcher</small><b>${esc(x.sp.name)}</b>${x.sp.line?`<small>${esc(x.sp.line)}</small>`:""}</span></div>`:`<p class="mute">Starting pitcher not announced yet</p>`}
+      ${x.bat?`<ol class="lbo">${x.bat.map(b=>`<li><i>${b.n}</i><b>${esc(b.name)}</b><span>${esc(b.pos)}</span></li>`).join("")}</ol>`:`<p class="mute">Batting order not posted yet</p>`}</div>`}).join("")}</div>
+    ${anyBat?"":`<p class="src">Teams usually post their batting order 2 to 4 hours before first pitch. It shows up here as soon as it's out.</p>`}`}
 function extrasH(g,d,A,H,t){const pre=g.state==="pre",col=r=>{const k=BYABBR[r.abbr];return k?TEAMS[k].c1:"#6b7487"};let h="";
   if(pre&&d.win){const pa=Math.max(1,Math.min(99,Math.round(d.win.away))),ph=100-pa;
     h+=`<h4>Win chances</h4><div class="wp"><span style="flex:${pa} 1 0;background:${col(A)}">${esc(A.abbr)} ${pa}%</span><span style="flex:${ph} 1 0;background:${col(H)}">${ph}% ${esc(H.abbr)}</span></div><p class="src">${esc(d.win.src)}. A forecast, not a sure thing.</p>`}
@@ -1209,7 +1283,7 @@ $("#gshoot").addEventListener("click",e=>{const z=e.target.closest(".zn");
   const gm=e.target.closest("[data-gm]");if(gm){if(SH.busy)return;SH.gm=gm.dataset.gm;SH.dive=null;try{localStorage.setItem("gd-shgk",SH.gm)}catch(x){}renderShoot();return}
   if(e.target.closest("#shNew")){SH.shots=[[],[]];SH.msg="";SH.busy=false;SH.dive=null;renderShoot()}});
 function renderGames(){const g=S.game||"pick";if(g==="pick"&&(!S.todayAt||Date.now()-S.todayAt>60000||S.todayDay!==ymd(new Date()))){loadToday().then(()=>{if(S.view==="games")renderPick()})}document.querySelectorAll(".gseg button").forEach(b=>b.setAttribute("aria-selected",b.dataset.g===g));
-  $("#gpick").hidden=g!=="pick";$("#gshoot").hidden=g!=="shoot";if(g==="pick")renderPick();else if(!SH.busy)renderShoot()}
+  $("#gpick").hidden=g!=="pick";$("#gshoot").hidden=g!=="shoot";$("#gquiz").hidden=g!=="quiz";if(g==="pick")renderPick();else if(g==="quiz")renderQuiz();else if(!SH.busy)renderShoot()}
 $(".gseg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;S.game=b.dataset.g;renderGames()});
 
 /* ---------- settings ---------- */
@@ -1466,9 +1540,11 @@ function stParse(d,lg){const g={};
   const rs=d.requestedSeason||d.season||{};return{...out,tot:tv,year:rs.year,label:String(rs.displayName||rs.year||"").replace("-","–")}}
 async function loadStats(k,force){const T=TEAMS[k],c=ST.data[k];if(ST.busy[k]||(!force&&c&&Date.now()-c.at<30*6e4))return;ST.busy[k]=true;ST.err[k]=false;
   const base=`https://site.web.api.espn.com/apis/site/v2/sports/${T.sport}/${T.league}/teams/${k}/athletes/statistics?seasontype=2`;
-  try{let d=await getJSON(base),p=stParse(d,T.league);
+  const get=async u=>{let d=await getJSON(u);const ok=x=>((x.team||{}).abbreviation||"").toUpperCase()===T.abbr;
+    if(!ok(d)){console.warn("stats team mismatch",k,(d.team||{}).abbreviation);d=await getJSON(u+(u.includes("?")?"&":"?")+"_="+Date.now());if(!ok(d))throw new Error("wrong team")}return d};
+  try{let d=await get(base),p=stParse(d,T.league);
     const empty=x=>T.league==="nhl"?!x.sk.length:!x.bat.length;
-    if(empty(p)&&p.year){d=await getJSON(base+"&season="+(p.year-1));p=stParse(d,T.league)}
+    if(empty(p)&&p.year){d=await get(base+"&season="+(p.year-1));p=stParse(d,T.league)}
     ST.data[k]={at:Date.now(),p}}catch(e){ST.err[k]=true}
   ST.busy[k]=false;if(S.view==="stats"&&ST.k===k)renderStats()}
 const stHead=(p,c)=>{const i=esc((p.name.match(/\b\w/g)||[]).slice(0,2).join(""));return`<span class="shd" style="--c:${c}">${p.img?`<img src="${esc(p.img)}" alt="" data-i="${i}" loading="lazy" onerror="this.parentNode.textContent=this.dataset.i">`:i}</span>`};
@@ -1528,6 +1604,155 @@ function openXmas(){const el=$("#xm");if(el.classList.contains("open"))return;el
   setTimeout(()=>el.classList.add("show"),700);setTimeout(()=>el.querySelectorAll(".xcf").forEach(x=>x.remove()),2600)}
 function closeXmas(){const el=$("#xm");el.hidden=true;el.innerHTML="";el.className="xm";try{localStorage.setItem("gd-xmas","1")}catch(e){}lastTouch=Date.now();if(location.hash!=="#home")location.hash="#home";else route();scrollTo(0,0)}
 $("#xm").addEventListener("click",e=>{if(e.target.closest("#xOpen"))openXmas();else if(e.target.closest("#xGo"))closeXmas()});
+
+/* ---------- games: Daily question (one per person per day) ---------- */
+// Hand-checked classic trivia: [question, right answer, [3 wrong answers], fun fact shown after answering]
+const QBANK={
+ nyy:[["How many World Series titles have the Yankees won?","27",["24","26","29"],"27 titles, the most of any team in baseball. The latest came in 2009."],
+  ["What number did Derek Jeter wear?","2",["7","3","21"],"Jeter's No. 2 was retired in 2017, the last single-digit number the Yankees had left."],
+  ["Which Yankee hit 61 home runs in 1961 to break Babe Ruth's record?","Roger Maris",["Mickey Mantle","Yogi Berra","Joe DiMaggio"],"Maris hit No. 61 on the last day of the 1961 season."],
+  ["How many home runs did Aaron Judge hit in 2022, setting the American League record?","62",["58","60","61"],"Judge passed Roger Maris's 61 with his 62nd on October 4, 2022."],
+  ["Joe DiMaggio's famous 1941 hitting streak lasted how many games?","56",["44","50","61"],"56 straight games with a hit. No one has come close since."],
+  ["Who was the first player ever voted into the Hall of Fame unanimously?","Mariano Rivera",["Derek Jeter","Babe Ruth","Lou Gehrig"],"Rivera got 100% of the votes in 2019. Jeter missed by a single vote a year later."],
+  ["How many career saves did Mariano Rivera finish with, the all-time record?","652",["601","608","700"],"652 saves. Trevor Hoffman is next with 601."],
+  ["In his 1939 farewell speech, Lou Gehrig called himself what?","The luckiest man on the face of the earth",["The proudest man in baseball","The happiest man alive","The most fortunate Yankee"],"He gave the speech at Yankee Stadium on July 4, 1939."],
+  ["Who pitched the only perfect game in World Series history?","Don Larsen",["Whitey Ford","David Cone","David Wells"],"Larsen did it against the Brooklyn Dodgers in Game 5 of the 1956 World Series."],
+  ["What is the area at Yankee Stadium with the plaques and retired numbers called?","Monument Park",["Legends Row","Pinstripe Plaza","The Hall of Champions"],"Monument Park sits beyond the center-field fence."],
+  ["What nickname did Reggie Jackson earn?","Mr. October",["Mr. Clutch","Mr. Yankee","Mr. Bronx"],"He earned it with his huge postseason home runs."],
+  ["How many home runs did Reggie Jackson hit in Game 6 of the 1977 World Series?","3",["1","2","4"],"Three home runs on three straight swings to clinch the title."],
+  ["The Yankees' \"Core Four\" were Jeter, Rivera, Posada and who?","Andy Pettitte",["Bernie Williams","Paul O'Neill","Tino Martinez"],"All four came up through the Yankees' farm system in the 1990s."],
+  ["In what year did the current Yankee Stadium open?","2009",["2006","2008","2010"],"And the Yankees won the World Series in its very first season."],
+  ["Which number did the Yankees retire for both Yogi Berra and Bill Dickey?","8",["5","7","9"],"Two Hall of Fame catchers, one number."],
+  ["What number did Mickey Mantle wear?","7",["3","5","9"],"Mantle's No. 7 was retired in 1969."],
+  ["Babe Ruth joined the Yankees in 1920 from which team?","Boston Red Sox",["Baltimore Orioles","Philadelphia Athletics","Detroit Tigers"],"The sale became the most famous deal in baseball history."],
+  ["David Cone threw a perfect game in 1999 on what special day at Yankee Stadium?","Yogi Berra Day",["Old-Timers' Day","Opening Day","Mickey Mantle Day"],"Don Larsen even threw out the first pitch to Yogi that day."],
+  ["What's the Yankees' best-known nickname?","The Bronx Bombers",["The Pinstripe Kings","The Big Apple Bats","The Bronx Giants"],"A nod to all the home runs over the years."],
+  ["In what year did Gerrit Cole win the Cy Young Award unanimously?","2023",["2020","2021","2024"],"Cole led the American League with a 2.63 ERA that year."],
+  ["Who did the Yankees name team captain in December 2022?","Aaron Judge",["Gerrit Cole","Giancarlo Stanton","Anthony Rizzo"],"Judge became the Yankees' 16th captain, the first since Derek Jeter."],
+  ["Which Yankees pitcher threw a perfect game on Beanie Baby Day in 1998?","David Wells",["David Cone","Andy Pettitte","Roger Clemens"],"Wells did it against the Twins on May 17, 1998."]],
+ nym:[["In what year did the Mets play their first season?","1962",["1958","1965","1969"],"They lost 120 games that first year, and became fan favorites anyway."],
+  ["What nickname did the 1969 champion Mets get?","The Miracle Mets",["The Magic Mets","The Mighty Mets","The Marvelous Mets"],"They went from ninth place in 1968 to World Series champs."],
+  ["How many World Series have the Mets won?","2",["1","3","4"],"1969 and 1986."],
+  ["Who did the Mets beat in the 1986 World Series?","Boston Red Sox",["Houston Astros","Kansas City Royals","Oakland Athletics"],"They came back from the brink in Game 6 and won Game 7."],
+  ["Which Mets pitcher was known as \"The Franchise\"?","Tom Seaver",["Dwight Gooden","Jerry Koosman","Jacob deGrom"],"Tom Terrific won three Cy Young Awards with the Mets."],
+  ["Who threw the first no-hitter in Mets history, in 2012?","Johan Santana",["R.A. Dickey","Matt Harvey","Jacob deGrom"],"It took the Mets 51 seasons to get one."],
+  ["Which Mets pitcher won the Cy Young Award in both 2018 and 2019?","Jacob deGrom",["Max Scherzer","Noah Syndergaard","Zack Wheeler"],"deGrom had a 1.70 ERA in 2018."],
+  ["How many home runs did Pete Alonso hit in 2019, a rookie record?","53",["49","50","52"],"He broke Aaron Judge's rookie record of 52."],
+  ["Mike Piazza hit a famous home run in the first New York game after 9/11. Who were the Mets playing?","Atlanta Braves",["Philadelphia Phillies","Yankees","Florida Marlins"],"The eighth-inning homer at Shea won the game on September 21, 2001."],
+  ["Where did the Mets play before Citi Field opened in 2009?","Shea Stadium",["Ebbets Field","Yankee Stadium","Jarry Park"],"Shea was their home from 1964 to 2008."],
+  ["The Mets' orange and blue honor which two old New York teams?","The Brooklyn Dodgers and New York Giants",["The Yankees and the Dodgers","The Giants and the Yankees","The Knicks and the Rangers"],"Dodger blue and Giants orange, for the National League fans left behind in 1958."],
+  ["What's the name of the Mets' baseball-headed mascot?","Mr. Met",["Metty","Mr. Shea","Big Apple Al"],"He's been cheering at Mets games since the 1960s."],
+  ["What was Dwight Gooden's nickname?","Doc",["Duke","Ace","Dutch"],"Also \"Dr. K,\" for all the strikeouts."],
+  ["Whose ground ball rolled through Bill Buckner's legs in Game 6 of the 1986 World Series?","Mookie Wilson",["Ray Knight","Gary Carter","Lenny Dykstra"],"Ray Knight scored the winning run on the play."],
+  ["Robin Ventura's \"Grand Slam Single\" came in which series?","1999 NLCS vs the Braves",["2000 World Series","1986 NLCS","2006 NLCS"],"He hit it over the fence, but teammates mobbed him before he got past first base."],
+  ["Which Mets star was nicknamed \"Captain America\"?","David Wright",["Mike Piazza","Pete Alonso","Keith Hernandez"],"Wright earned it playing for Team USA in the 2009 World Baseball Classic."],
+  ["What number did the Mets retire for Keith Hernandez in 2022?","17",["8","24","36"],"Hernandez was a leader of the 1986 champions."],
+  ["The Mets reached the 2015 World Series and lost to which team?","Kansas City Royals",["San Francisco Giants","Houston Astros","Boston Red Sox"],"The Royals won it in five games."],
+  ["Who bought the Mets in 2020?","Steve Cohen",["Fred Wilpon","Hal Steinbrenner","Mark Cuban"],"Cohen grew up a Mets fan on Long Island."],
+  ["How many years long was Juan Soto's record contract with the Mets, signed in 2024?","15",["10","12","13"],"15 years and $765 million, the biggest contract in sports at the time."],
+  ["What number did the Mets retire for Jerry Koosman in 2021?","36",["17","31","41"],"Koosman won two games in the 1969 World Series."],
+  ["How many regular-season games did the 1986 Mets win?","108",["98","101","112"],"Then they won the World Series too."]],
+ nyr:[["In what year did the Rangers play their first season?","1926",["1917","1931","1942"],"They're one of the NHL's \"Original Six\" teams."],
+  ["How many Stanley Cups have the Rangers won?","4",["2","3","5"],"1928, 1933, 1940 and 1994."],
+  ["Before 1994, when had the Rangers last won the Stanley Cup?","1940",["1928","1950","1972"],"Fans waited 54 years. Hence the famous \"Now I can die in peace\" sign."],
+  ["Which Ranger guaranteed a win before Game 6 of the 1994 conference final?","Mark Messier",["Brian Leetch","Adam Graves","Mike Richter"],"Then he scored a hat trick to back it up."],
+  ["Who scored in double overtime to win Game 7 of the 1994 conference final against the Devils?","Stéphane Matteau",["Mark Messier","Brian Leetch","Alexei Kovalev"],"\"Matteau! Matteau! Matteau!\" is one of hockey's most famous radio calls."],
+  ["In 1994 Brian Leetch was the first American to win which award?","The Conn Smythe Trophy",["The Hart Trophy","The Norris Trophy","The Art Ross Trophy"],"The Conn Smythe goes to the playoffs' most valuable player."],
+  ["What was Henrik Lundqvist's nickname?","King Henrik",["The Swedish Wall","Hank the Tank","The Goalfather"],"His No. 30 was retired in 2022."],
+  ["Who holds the Rangers record for goals in one season, with 54?","Jaromír Jágr",["Adam Graves","Chris Kreider","Mark Messier"],"Jágr set it in 2005–06."],
+  ["Which Rangers goalie won the Vezina Trophy in 2022?","Igor Shesterkin",["Henrik Lundqvist","Mike Richter","Alexandar Georgiev"],"The Vezina goes to the league's best goalie."],
+  ["Who is the Rangers' all-time leading scorer?","Rod Gilbert",["Brian Leetch","Mark Messier","Jean Ratelle"],"Gilbert had 1,021 points, all with the Rangers."],
+  ["What number did Mike Richter wear?","35",["1","30","31"],"Richter was in goal for the 1994 Stanley Cup."],
+  ["Who coached the Rangers to the 1994 Stanley Cup?","Mike Keenan",["Colin Campbell","John Tortorella","Alain Vigneault"],"He lasted just one season. But what a season."],
+  ["Wayne Gretzky played the last game of his career for which team?","Rangers",["Oilers","Kings","Blues"],"His last game was at Madison Square Garden in April 1999."],
+  ["What's Artemi Panarin's nickname?","The Breadman",["The Bread Truck","Pana-Man","The Russian Rocket"],"Rangers fans often just call him \"Bread.\""],
+  ["Adam Fox won the Norris Trophy as the NHL's best defenseman in which season?","2020–21",["2018–19","2022–23","2023–24"],"It was only his second season in the NHL."],
+  ["The Rangers beat which team in the 1994 Stanley Cup Final?","Vancouver Canucks",["New Jersey Devils","Chicago Blackhawks","Detroit Red Wings"],"It went all seven games."],
+  ["What's the Rangers' famous nickname?","The Blueshirts",["The Bluebirds","The Big Apples","The Broadway Kings"],"Often \"the Broadway Blueshirts.\""],
+  ["Which Rangers goalie stopped Pavel Bure on a penalty shot in the 1994 Final?","Mike Richter",["Glenn Healy","John Vanbiesbrouck","Ed Giacomin"],"It happened in Game 4, and the Rangers won 4–2."]],
+ nyi:[["In what year did the Islanders play their first season?","1972",["1967","1970","1975"],"They won the Stanley Cup just eight years later."],
+  ["How many Stanley Cups in a row did the Islanders win in the early 1980s?","4",["2","3","5"],"1980, 1981, 1982 and 1983."],
+  ["Who scored the overtime goal that won the Islanders' first Stanley Cup in 1980?","Bob Nystrom",["Mike Bossy","Bryan Trottier","John Tonelli"],"It came in Game 6 against the Flyers."],
+  ["In 1980–81, Mike Bossy scored 50 goals in how many games?","50",["44","48","55"],"Matching Maurice Richard's famous record."],
+  ["Who coached the Islanders to four straight Stanley Cups?","Al Arbour",["Scotty Bowman","Bill Torrey","Barry Trotz"],"Arbour coached more than 1,500 Islanders games."],
+  ["Billy Smith was the first NHL goalie credited with what?","A goal",["A hat trick","A fight","An assist in the Final"],"He got credit for a goal in 1979 as the last Islander to touch the puck."],
+  ["Where have the Islanders played their home games since 2021?","UBS Arena",["Barclays Center","Nassau Coliseum","Madison Square Garden"],"It's at Belmont Park in Elmont."],
+  ["Who won the Conn Smythe Trophy for the Islanders in 1980?","Bryan Trottier",["Mike Bossy","Denis Potvin","Billy Smith"],"Bossy won it in 1982 and Billy Smith in 1983."],
+  ["Who captained the Islanders to four straight Stanley Cups?","Denis Potvin",["Bryan Trottier","Clark Gillies","Bob Nystrom"],"Potvin was the first defenseman to reach 1,000 career points."],
+  ["Which team did the Islanders sweep in the 1983 Stanley Cup Final?","Edmonton Oilers",["Vancouver Canucks","Philadelphia Flyers","Minnesota North Stars"],"A young Wayne Gretzky's Oilers. Edmonton won the next year."],
+  ["Who was the general manager who built the Islanders' dynasty?","Bill Torrey",["Al Arbour","Lou Lamoriello","Glen Sather"],"Fans called him \"Bow Tie Bill.\""],
+  ["In how many straight seasons did Mike Bossy score at least 50 goals?","9",["5","7","11"],"Every season from his rookie year, 1977–78, through 1985–86."],
+  ["What was Clark Gillies' nickname?","Jethro",["Bubba","Moose","Hammer"],"He wore No. 9 and had it retired in 1996."],
+  ["Who coached the Islanders to the conference final in 2020 and 2021?","Barry Trotz",["Lane Lambert","Jack Capuano","Patrick Roy"],"Both years they lost to the eventual champs, the Lightning."],
+  ["Which team knocked the Islanders out of the playoffs in both 2020 and 2021?","Tampa Bay Lightning",["Boston Bruins","Washington Capitals","Pittsburgh Penguins"],"Tampa Bay won the Stanley Cup both years."],
+  ["Who did the Islanders take with the first overall pick in the 2025 draft?","Matthew Schaefer",["Mathew Barzal","John Tavares","Noah Dobson"],"The Islanders jumped to No. 1 in the draft lottery that year."],
+  ["Mathew Barzal won the Calder Trophy as the NHL's top rookie in which season?","2017–18",["2016–17","2018–19","2019–20"],"He had 85 points as a rookie."],
+  ["Who was named Islanders captain in 2018?","Anders Lee",["Mathew Barzal","Brock Nelson","Josh Bailey"],"He took over after John Tavares left for Toronto."],
+  ["What was the Islanders' home arena for most of their history?","Nassau Veterans Memorial Coliseum",["UBS Arena","Barclays Center","Madison Square Garden"],"The Coliseum in Uniondale was home through all four Cup seasons."],
+  ["What's the name of the Islanders' dragon mascot?","Sparky",["Spike","Islo","Blaze"],"Sparky the Dragon."]]};
+const QZ={busy:false};
+const qRand=seed=>{let h=1779033703^seed.length;for(let i=0;i<seed.length;i++){h=Math.imul(h^seed.charCodeAt(i),3432918353);h=h<<13|h>>>19}
+  return()=>{h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return((h^=h>>>16)>>>0)/4294967296}};
+const qShuf=(a,seed)=>{const r=qRand(seed),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const qDayNo=d=>Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5);
+function qLoad(){try{return JSON.parse(localStorage.getItem("gd-quiz"))||{}}catch(e){return{}}}
+const qSave=v=>{try{localStorage.setItem("gd-quiz",JSON.stringify(v))}catch(e){}};
+function qSport(d){const n=qDayNo(d),hk=inSeason("nhl",d),bb=inSeason("mlb",d);
+  if(hk!==bb){const on=hk?"nhl":"mlb";return n%3===2?(on==="nhl"?"mlb":"nhl"):on}return n%2?"nhl":"mlb"}
+function qTeam(i,d){const ts=CONFIG.people[i].teams.filter(k=>!SET.hide[k]);if(!ts.length)return null;const lg=qSport(d);return ts.find(k=>TEAMS[k].league===lg)||ts[0]}
+function qHistory(k){const out=[],db=H.db;if(!db)return out;const T=TEAMS[k],first={nyy:1903,nym:1962,nyr:1926,nyi:1972}[k],now=new Date().getFullYear();
+  const add=(md,y,text)=>{if(String(text).includes(String(y)))return;out.push({md,y,text})};
+  for(const md of Object.keys(db.moments||{}).sort())for(const m of db.moments[md])if(m[1]===k)add(md,m[0],m[2]);
+  for(const md of Object.keys(db.facts||{}).sort())for(const f of db.facts[md])if(f[1]===k)add(md,f[0],f[3]);
+  return out.map(x=>{const r=qRand(k+x.md+x.y),w=new Set(),bad=new Set(String(x.text).match(/\b(18|19|20)\d\d\b/g)||[]);let guard=0;
+    while(w.size<3&&guard++<80){const off=Math.round((r()*2-1)*14);const y=x.y+off;if(off!==0&&y>=first&&y<=now&&!bad.has(String(y)))w.add(String(y))}
+    const[mm,dd]=x.md.split("-").map(Number),dt=new Date(2000,mm-1,dd).toLocaleDateString([],{month:"long",day:"numeric"});
+    return{q:"In what year did this happen?",quote:x.text,a:String(x.y),w:[...w],fact:`It happened on ${dt}, ${x.y}.`}})}
+const QSTAT={nhl:[["sk","goals","goals"],["sk","assists","assists"],["sk","points","points"],["gk","wins","goalie wins"],["sk","shotsTotal","shots on goal"]],
+  mlb:[["bat","homeRuns","home runs"],["bat","RBIs","RBIs"],["bat","hits","hits"],["bat","stolenBases","stolen bases"],["pit","wins","pitching wins"],["pit","strikeouts","strikeouts by a pitcher"],["pit","saves","saves"]]};
+function qStats(k,n){const e=ST.data[k];if(!e)return null;const T=TEAMS[k],p=e.p,tpl=QSTAT[T.league];
+  const now=inSeason(T.league,new Date())&&!(T.league==="mlb"&&p.year&&p.year<new Date().getFullYear());
+  for(let j=0;j<tpl.length;j++){const[grp,stat,noun]=tpl[(n+j)%tpl.length],L=(p[grp]||[]).filter(x=>!isNaN(x.n[stat])).sort((a,b)=>b.n[stat]-a.n[stat]);
+    if(L.length<4||!(L[0].n[stat]>L[1].n[stat])||L[0].n[stat]<=0)continue;
+    const pick=qShuf(L.slice(1,7),k+stat+n).slice(0,3);
+    return{q:now?`Who leads the ${T.name} in ${noun} this season?`:`Who led the ${T.name} in ${noun} in ${p.label}?`,a:L[0].name,w:pick.map(x=>x.name),
+      fact:`${L[0].name} ${now?"has":"had"} ${L[0].v[stat]}. Next best: ${L[1].name} with ${L[1].v[stat]}.`}}
+  return null}
+function qBuild(i,d,seen){const k=qTeam(i,d);if(!k)return null;const n=qDayNo(d),m=Math.floor(n/3),hist=qHistory(k),bank=qShuf(QBANK[k],k+"c"),hs=qShuf(hist,k+"h");
+  const sk=x=>x.q+"|"+(x.quote||"")+"|"+x.a,recentA=(seen.a||[]).slice(-6);let q=null;
+  for(let a=0;a<40&&!q;a++){const kind=(n+i+a)%3;let c=null;
+    if(kind===1&&hs.length)c=hs[(m+a)%hs.length];
+    else if(kind===2)c=qStats(k,m+a);
+    if(!c){const x=bank[(m*2+i+a)%bank.length];c={q:x[0],a:x[1],w:x[2],fact:x[3]}}
+    if((seen.k||[]).includes(sk(c))||(a<30&&recentA.includes(c.a)))continue;q=c}
+  if(!q){const x=bank[(m*2+i)%bank.length];q={q:x[0],a:x[1],w:x[2],fact:x[3]}}
+  const opts=qShuf([q.a,...q.w],k+n+q.q);return{k,q:q.q,quote:q.quote||"",opts,ans:opts.indexOf(q.a),fact:q.fact,key:sk(q)}}
+async function qToday(){const d=new Date(),day=ymd(d),st=qLoad();
+  if(st.day===day&&st.qs&&st.qs.length===2)return st;
+  const ks=[0,1].map(i=>qTeam(i,d)),n=qDayNo(d);
+  if(ks.some((k,i)=>k&&(n+i)%3===2&&!ST.data[k]))await Promise.race([Promise.all(ks.filter(Boolean).map(k=>loadStats(k))),new Promise(r=>setTimeout(r,5000))]);
+  if(ks.some((k,i)=>k&&(n+i)%3===1)&&!H.db&&!H.err&&!H.busy)loadHist();
+  const prev=st.day&&st.qs?st:null,tally=st.tally||[{r:0,p:0,s:0,b:0},{r:0,p:0,s:0,b:0}];
+  if(prev){const y=new Date(d);y.setDate(y.getDate()-1);const wasY=prev.day===ymd(y);prev.qs.forEach((q,i)=>{if(!q)return;if(!wasY||prev.pick[i]==null)tally[i].s=0})}
+  const seen=st.seen||[{k:[],a:[]},{k:[],a:[]}];
+  if(prev)prev.qs.forEach((q,i)=>{if(!q)return;seen[i].k=[...(seen[i].k||[]),q.key||(q.q+"|"+(q.quote||"")+"|"+q.opts[q.ans])].slice(-90);seen[i].a=[...(seen[i].a||[]),q.opts[q.ans]].slice(-10)});
+  const nst={day,qs:[qBuild(0,d,seen[0]),qBuild(1,d,seen[1])],pick:[null,null],tally,seen};qSave(nst);return nst}
+async function renderQuiz(){const box=$("#gquiz");if(!box)return;if(QZ.busy)return;
+  const st0=qLoad();if(st0.day!==ymd(new Date())){QZ.busy=true;box.innerHTML=`<p class="wait">Getting today's questions…</p>`;await qToday();QZ.busy=false}
+  const st=qLoad(),P=CONFIG.people;
+  const card=i=>{const q=st.qs[i];if(!q)return`<div class="qz"><p class="mute">All of ${esc(P[i].name)}'s teams are hidden in Settings.</p></div>`;
+    const T=TEAMS[q.k],pk=st.pick[i],done=pk!=null,t=st.tally[i];
+    return`<div class="qz" style="--c:${T.c1};--c2:${T.c2}"><div class="qzh">${logoH(teamLogo(q.k),T.abbr,1)}<div><b>${esc(P[i].name)}'s question</b><small>${esc(T.name)}</small></div></div>
+      <div class="qzb"><p class="qzq">${esc(q.q)}</p>${q.quote?`<blockquote>${esc(q.quote)}</blockquote>`:""}
+      <div class="qzo">${q.opts.map((o,j)=>`<button data-qi="${i}" data-qo="${j}" class="${done?(j===q.ans?"ok":j===pk?"no":"dim"):""}"${done?" disabled":""}>${esc(o)}</button>`).join("")}</div>
+      ${done?`<div class="qzr ${pk===q.ans?"ok":"no"}"><b>${pk===q.ans?"🎉 You got it!":"Not quite."}</b> ${pk===q.ans?"":`The answer is <b>${esc(q.opts[q.ans])}</b>. `}${esc(q.fact)}<small>New question tomorrow.</small></div>`:""}</div>
+      <div class="qzt"><span>${t.r} of ${t.p} right</span>${t.s>1?`<span>🔥 ${t.s} days in a row</span>`:""}</div></div>`};
+  const both=st.pick[0]!=null&&st.pick[1]!=null&&st.qs[0]&&st.qs[1],r0=both&&st.pick[0]===st.qs[0].ans,r1=both&&st.pick[1]===st.qs[1].ans;
+  box.innerHTML=`<p class="qzi">A new question for each of you every day, about your own teams.</p><div class="qzg">${card(0)}${card(1)}</div>`+
+    (both?`<p class="qzw">${r0&&r1?"You both got it right today!":r0?`${esc(P[0].name)} wins today!`:r1?`${esc(P[1].name)} wins today!`:"Tough ones today. Try again tomorrow!"}</p>`:"")}
+$("#gquiz").addEventListener("click",e=>{const b=e.target.closest("[data-qo]");if(!b)return;const st=qLoad(),i=+b.dataset.qi,j=+b.dataset.qo;
+  if(st.day!==ymd(new Date())){renderQuiz();return}if(!st.qs[i]||st.pick[i]!=null)return;
+  st.pick[i]=j;const t=st.tally[i];t.p++;if(j===st.qs[i].ans){t.r++;t.s++;t.b=Math.max(t.b,t.s);if(SET.sound&&S.sndOn)playSound(false)}else t.s=0;qSave(st);renderQuiz()});
 
 /* ---------- read-aloud recap ---------- */
 const ORD={"1st":"first","2nd":"second","3rd":"third","4th":"fourth","5th":"fifth","6th":"sixth","7th":"seventh","8th":"eighth","9th":"ninth","OT":"overtime","SO":"shootout"};
@@ -1634,6 +1859,7 @@ setInterval(()=>{if(allPhotos().length>1){S.photo++;renderMsg()}},20000);
 
 route();clock();renderSnd();loadAll();loadPhotos();loadHist();
 try{if(!localStorage.getItem("gd-xmas"))showXmas()}catch(e){}
+setTimeout(lineupPoll,9000);setInterval(lineupPoll,8*6e4);
 })();
 </script>
 </body>
